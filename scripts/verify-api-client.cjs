@@ -3343,6 +3343,37 @@ function chat118Message(overrides = {}) {
         nickname: '서버 나', content: '  @링크로 안녕 😀  ', createdAt: '2026-11-12T10:00:00Z', meta: null, ...overrides };
 }
 
+test('292 한글·영문 링크로 호출은 @ 앞의 글자·숫자·밑줄을 검사해요', () => {
+    const { isAiQuestion } = createRuntime().load('src/services/chat-ai-wait.ts');
+    for (const mention of ['@링크로', '@linkro', '@LinkRo']) {
+        for (const prefix of ['me', '한', '2', '٢', '_', '𐐀']) {
+            const content = prefix + mention;
+            assert.equal(isAiQuestion(chat118Message({ content })), false, content);
+        }
+        for (const content of [mention, mention + '야', '안녕 ' + mention, '(' + mention + ')']) {
+            assert.equal(isAiQuestion(chat118Message({ content })), true, content);
+        }
+    }
+});
+
+test('292 전송 응답의 aiPending을 우선하고 필드가 없으면 본문을 검사해요', async () => {
+    const r = roomQueryRuntime();
+    const chat = r.load('src/services/chat.ts');
+    const cases = [
+        { content: '@링크로야', pending: { aiPending: false }, expected: false },
+        { content: 'me@링크로', pending: { aiPending: true }, expected: true },
+        { content: '안녕 @링크로', pending: {}, expected: true },
+        { content: 'me@링크로', pending: {}, expected: false },
+        { content: '@linkro', pending: { aiPending: false }, expected: false },
+        { content: '@linkro', pending: {}, expected: true },
+    ];
+    for (const { content, pending, expected } of cases) {
+        r.respond(async () => ok({ message: chat118Message({ content }), ...pending }));
+        const result = await chat.sendChatMessage(ROOM_QUERY_ID, { content });
+        assert.equal(result.aiPending, expected, content);
+    }
+});
+
 test('118 REST body 원문·코드포인트 1000 경계·잘못된 본문 선차단', async () => {
     const r = roomQueryRuntime(); const chat = r.load('src/services/chat.ts');
     r.respond(async (_url, options) => ok({ message: chat118Message({ content: JSON.parse(options.body).content }), aiPending: true }));
