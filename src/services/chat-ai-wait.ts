@@ -1,4 +1,5 @@
 import type { ChatMessage } from '@/types/chat';
+import { isLinkroMention } from '@/utils/linkro-mention';
 
 /**
  * @linkro 질문과 AI 답변 짝짓기 (#138)
@@ -15,9 +16,9 @@ export const AI_REPLY_WINDOW_MS = 60_000;
 /** AI 호출 실패로 서버가 보내는 SYSTEM 안내의 시작 문구. 입장·퇴장·약속역 같은 다른 SYSTEM 메시지는 답변이 아니에요. */
 const AI_FAILURE_PREFIXES = ['AI 사용 한도를 초과해', 'AI가 답변을 만들지 못했어요'];
 
-/** AI 를 부른 질문: @링크로·@linkro 가 들어 있는 USER 메시지 */
+/** AI 를 부른 USER 메시지 */
 export function isAiQuestion(message: ChatMessage) {
-    return message.senderType === 'USER' && /@linkro|@링크로/i.test(message.content);
+    return message.senderType === 'USER' && isLinkroMention(message.content);
 }
 
 /** 질문 하나를 해제하는 메시지: AI 답변, AI 호출 실패 SYSTEM 안내 */

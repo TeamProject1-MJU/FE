@@ -18,6 +18,7 @@ import { Text, TextInput } from '@/components/app-text';
 
 import type { useRoomChat } from '@/hooks/use-room-chat';
 import { parseChatEmphasis, toChatDisplayContent } from '@/services/chat';
+import { isLinkroMention } from '@/utils/linkro-mention';
 import { useMock as isMockMode } from '@/services/api/config';
 import type { ChatMessageMeta, PendingChatMessage } from '@/types/chat';
 import type { RoomMember } from '@/types/room';
@@ -213,7 +214,7 @@ export default function RoomChatPanel({
         controller.send();
         scheduleLatest();
     };
-    const mentioned = /@링크로|@linkro/i.test(controller.draft);
+    const mentioned = isLinkroMention(controller.draft);
     const addMention = () => {
         if (!mentioned) controller.setDraft(`@링크로 ${controller.draft}`);
         input.current?.focus();
