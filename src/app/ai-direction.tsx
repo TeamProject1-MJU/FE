@@ -112,6 +112,7 @@ function errorLook(code: DirectionErrorCode): { icon: IconName; color: string; t
 function playVerdict(result: DirectionCheckResponse['result']) {
     if (result === 'CORRECT') playSound('success');
     else if (result === 'WRONG') playSound('wrong');
+    else if (result === 'RETAKE') playSound('tick');
 }
 
 
