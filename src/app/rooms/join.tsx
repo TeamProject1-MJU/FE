@@ -71,7 +71,7 @@ export default function JoinRoomScreen() {
             const { roomId } = await joinRoom(code);
             succeeded = true;
             if (mounted.current) {
-                playSound('success');
+                playSound('tick');
                 enterRoom(roomId);
             }
         } catch (caught) {

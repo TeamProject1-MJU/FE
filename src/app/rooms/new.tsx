@@ -90,7 +90,7 @@ export default function NewRoomScreen() {
             const room = await createRoom({ name: roomName, appointmentAt: at ? at.toISOString() : null }, fail);
             succeeded = true;
             if (mounted.current) {
-                playSound('success');
+                playSound('tick');
                 setCreated({ room, at: room.appointmentAt ? new Date(room.appointmentAt) : null });
             }
         } catch (error) {
