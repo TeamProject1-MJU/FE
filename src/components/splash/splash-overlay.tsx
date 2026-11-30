@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/app-text';
+import { playSplashSound } from '@/components/splash/play-splash-sound';
 import TrainBlock from '@/components/train-block';
 
 /**
@@ -114,6 +115,7 @@ export default function SplashOverlay() {
                         if (!cancelled) setVisible(false);
                     }, REDUCED_MOTION_HOLD_MS);
                 } else {
+                    playSplashSound();
                     play();
                 }
             });

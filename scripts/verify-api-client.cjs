@@ -75,6 +75,7 @@ function createRuntime(env = {}, react = require('react')) {
             getCurrentPositionAsync: async () => { throw Error('위치 응답을 지정하세요'); },
         },
         'expo-image-picker': { requestCameraPermissionsAsync: async () => ({ granted: false }) },
+        'expo-audio': { createAudioPlayer: () => ({ play() {}, release() {}, volume: 1 }), setAudioModeAsync: async () => {} },
         'expo-file-system': { Paths: { cache: { uri: 'file:///cache/' } }, File: class { constructor(uri) { this.uri = uri; } bytes() { return new Uint8Array(0); } } },
         // #187 공용 글자 컴포넌트는 화면 검사에서 react-native 의 Text·TextInput 과 같은 가짜 요소로 연결해요.
         '@/components/app-text': { Text: 'Text', TextInput: 'TextInput' },
@@ -100,6 +101,7 @@ function createRuntime(env = {}, react = require('react')) {
         const evaluate = new vm.Script(`(function(require, module, exports) { ${code}\n})`, { filename }).runInContext(context);
         evaluate(id => {
             if (id === '@/components/app-text') return external[id];
+            if (id.endsWith('.wav') || id.endsWith('.m4a')) return 1;
             if (id.startsWith('@/')) return load(`src/${id.slice(2)}`);
             assert.ok(Object.hasOwn(external, id), `예상하지 못한 모듈입니다: ${id}`);
             return external[id];
