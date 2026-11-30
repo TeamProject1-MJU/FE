@@ -5,11 +5,12 @@ import {
     Keyboard,
     Modal,
     Platform,
-    Pressable,
     ScrollView,
     StyleSheet,
     View,
 } from 'react-native';
+import { EnterView } from '@/components/motion/enter-view';
+import { MotionPressable } from '@/components/motion/motion-pressable';
 import { Text } from '@/components/app-text';
 
 import { ApiError, isAuthError } from '@/services/api/errors';
@@ -146,7 +147,8 @@ export default function RoomLeaveSheet({
                 Platform.OS === 'web' && styles.webBackdrop,
             ]}
         >
-            <Pressable
+            <MotionPressable
+                feedback={false}
                 style={StyleSheet.absoluteFill}
                 onPress={close}
                 disabled={busy}
@@ -154,7 +156,8 @@ export default function RoomLeaveSheet({
                 accessibilityLabel="나가기 확인창 닫기"
             />
 
-            <View
+            <EnterView
+                distance={16}
                 style={[
                     styles.sheet,
                     { paddingBottom: bottomInset + 20 },
@@ -258,7 +261,7 @@ export default function RoomLeaveSheet({
                         />
                     </View>
                 </ScrollView>
-            </View>
+            </EnterView>
         </View>
     );
 
@@ -290,7 +293,7 @@ function Action({
     danger?: boolean;
 }) {
     return (
-        <Pressable
+        <MotionPressable
             accessibilityRole="button"
             accessibilityState={{ disabled }}
             onPress={onPress}
@@ -310,7 +313,7 @@ function Action({
             >
                 {label}
             </Text>
-        </Pressable>
+        </MotionPressable>
     );
 }
 

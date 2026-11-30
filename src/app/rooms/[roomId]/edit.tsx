@@ -5,11 +5,12 @@ import {
     KeyboardAvoidingView,
     Modal,
     Platform,
-    Pressable,
     ScrollView,
     StyleSheet,
     View,
 } from 'react-native';
+import { EnterView } from '@/components/motion/enter-view';
+import { MotionPressable } from '@/components/motion/motion-pressable';
 import { Text, TextInput } from '@/components/app-text';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -230,9 +231,9 @@ export default function RoomEditScreen() {
     const header = (
         <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
             <View style={styles.headerSide}>
-                <Pressable style={styles.backButton} onPress={cancel} accessibilityRole="button" accessibilityLabel="취소하고 돌아가기" hitSlop={8}>
+                <MotionPressable style={styles.backButton} onPress={cancel} accessibilityRole="button" accessibilityLabel="취소하고 돌아가기" hitSlop={8}>
                     <Ionicons name="chevron-back" size={25} color={TEXT} />
-                </Pressable>
+                </MotionPressable>
             </View>
             <Text style={styles.headerTitle}>방 정보 수정</Text>
             <View style={[styles.headerSide, styles.headerRight]}>
@@ -278,13 +279,13 @@ export default function RoomEditScreen() {
                     <Text style={styles.centerBody}>{copy.body}</Text>
                     <View style={styles.centerActions}>
                         {loadError === 'UNKNOWN' && (
-                            <Pressable style={styles.primaryButton} onPress={load} accessibilityRole="button">
+                            <MotionPressable style={styles.primaryButton} onPress={load} accessibilityRole="button">
                                 <Text style={styles.primaryText}>다시 시도</Text>
-                            </Pressable>
+                            </MotionPressable>
                         )}
-                        <Pressable style={styles.secondaryButton} onPress={back} accessibilityRole="button">
+                        <MotionPressable style={styles.secondaryButton} onPress={back} accessibilityRole="button">
                             <Text style={styles.secondaryText}>{loadError === 'NOT_ROOM_OWNER' ? '약속방으로 돌아가기' : '돌아가기'}</Text>
-                        </Pressable>
+                        </MotionPressable>
                     </View>
                 </View>
             </View>
@@ -341,7 +342,7 @@ export default function RoomEditScreen() {
                         <View style={styles.rowBetween}>
                             <Text style={styles.fieldLabel}>약속 시각 <Text style={styles.optional}>(선택)</Text></Text>
                             {!!(date || time) && !saving && !saved && (
-                                <Pressable
+                                <MotionPressable
                                     onPress={() => { setDate(''); setTime(''); setFieldError(prev => ({ ...prev, time: undefined })); setSaveError(''); }}
                                     style={styles.clearLink}
                                     accessibilityRole="button"
@@ -350,11 +351,11 @@ export default function RoomEditScreen() {
                                 >
                                     <Ionicons name="close-circle" size={15} color={MAIN} />
                                     <Text style={styles.clearText}>해제</Text>
-                                </Pressable>
+                                </MotionPressable>
                             )}
                         </View>
                         <View style={styles.pickRow}>
-                            <Pressable
+                            <MotionPressable
                                 style={[styles.pickBox, !!fieldError.time && styles.inputError]}
                                 onPress={() => setCalendarOpen(true)}
                                 disabled={saving || saved}
@@ -363,8 +364,8 @@ export default function RoomEditScreen() {
                             >
                                 <Ionicons name="calendar-outline" size={20} color={MAIN} />
                                 <Text style={[styles.pickText, !date && styles.placeholder]}>{date ? formatAppointmentDateLabel(date) : '날짜'}</Text>
-                            </Pressable>
-                            <Pressable
+                            </MotionPressable>
+                            <MotionPressable
                                 style={[styles.pickBox, !!fieldError.time && styles.inputError]}
                                 onPress={() => setTimeOpen(true)}
                                 disabled={saving || saved}
@@ -373,7 +374,7 @@ export default function RoomEditScreen() {
                             >
                                 <Ionicons name="time-outline" size={20} color={MAIN} />
                                 <Text style={[styles.pickText, !time && styles.placeholder]}>{time ? formatAppointmentTimeLabel(time) : '시간'}</Text>
-                            </Pressable>
+                            </MotionPressable>
                         </View>
                         {!!fieldError.time && <Text style={styles.fieldErrorText}>{fieldError.time}</Text>}
                         {timeCleared && <ChangeTag text="약속 시각을 해제해요" tone="warn" />}
@@ -408,7 +409,7 @@ export default function RoomEditScreen() {
                             {dirty ? '바꾼 항목만 저장돼요.' : '바꾼 내용이 없어요.'}
                         </Text>
                     )}
-                    <Pressable
+                    <MotionPressable
                         style={({ pressed }) => [styles.primaryButton, (!dirty || saving || saved) && styles.primaryDisabled, pressed && styles.pressed]}
                         onPress={save}
                         disabled={!dirty || saving || saved}
@@ -416,10 +417,10 @@ export default function RoomEditScreen() {
                         accessibilityState={{ disabled: !dirty || saving || saved, busy: saving }}
                     >
                         {saving ? <ActivityIndicator color={WHITE} /> : <Text style={styles.primaryText}>{saveError ? '다시 시도' : '저장'}</Text>}
-                    </Pressable>
-                    <Pressable style={styles.secondaryButton} onPress={cancel} disabled={saving || saved} accessibilityRole="button">
+                    </MotionPressable>
+                    <MotionPressable style={styles.secondaryButton} onPress={cancel} disabled={saving || saved} accessibilityRole="button">
                         <Text style={styles.secondaryText}>취소</Text>
-                    </Pressable>
+                    </MotionPressable>
                 </View>
             </KeyboardAvoidingView>
 
@@ -428,18 +429,18 @@ export default function RoomEditScreen() {
 
             {/* 변경 중 취소 확인 */}
             <Modal visible={discardOpen} transparent animationType="fade" onRequestClose={() => setDiscardOpen(false)}>
-                <Pressable style={styles.dim} onPress={() => setDiscardOpen(false)} accessibilityLabel="닫기" />
-                <View style={[styles.sheet, { paddingBottom: insets.bottom + 20 }]}>
+                <MotionPressable feedback={false} style={styles.dim} onPress={() => setDiscardOpen(false)} accessibilityLabel="닫기" />
+                <EnterView distance={16} style={[styles.sheet, { paddingBottom: insets.bottom + 20 }]}>
                     <View style={styles.grabber} />
                     <Text style={styles.sheetTitle}>바꾼 내용을 버릴까요?</Text>
                     <Text style={styles.sheetBody}>저장하지 않은 변경 내용은 사라져요.</Text>
-                    <Pressable style={[styles.primaryButton, styles.dangerButton]} onPress={() => { setDiscardOpen(false); back(); }} accessibilityRole="button">
+                    <MotionPressable style={[styles.primaryButton, styles.dangerButton]} onPress={() => { setDiscardOpen(false); back(); }} accessibilityRole="button">
                         <Text style={styles.primaryText}>버리고 나가기</Text>
-                    </Pressable>
-                    <Pressable style={styles.secondaryButton} onPress={() => setDiscardOpen(false)} accessibilityRole="button">
+                    </MotionPressable>
+                    <MotionPressable style={styles.secondaryButton} onPress={() => setDiscardOpen(false)} accessibilityRole="button">
                         <Text style={styles.secondaryText}>계속 수정하기</Text>
-                    </Pressable>
-                </View>
+                    </MotionPressable>
+                </EnterView>
             </Modal>
         </View>
     );

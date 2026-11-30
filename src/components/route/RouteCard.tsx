@@ -2,7 +2,10 @@ import ArrivalFlag from '@/components/arrival-flag';
 import RouteNotices from '@/components/route/RouteNotices';
 import { formatArrivalSlack, formatRouteDateTime, formatRouteRelativeDateTime } from '@/utils/route-time';
 import { formatClock, formatDirection, formatDurationMinutes, formatTotalTime, formatWait, formatWalkBeforeRide, routeDurationSec, shouldMergeContinuousRide, stepMinutes } from '@/components/route/format';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { EnterView } from '@/components/motion/enter-view';
+import { MotionPressable } from '@/components/motion/motion-pressable';
+import { MotionView } from '@/components/motion/motion-view';
 import { Text } from '@/components/app-text';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
@@ -170,6 +173,8 @@ export function RouteResultSummary({ topRoute: route, showDates = false }: { top
 type Props = {
     route: Route;
     expanded: boolean;
+    /** 검색 결과 목록에서의 순서. 등장은 서로 조금 어긋나요. */
+    enterIndex?: number;
     showDates?: boolean;
     badgeLabels?: string[];
     /** 도착 시각·약속 시각 기준 검색이면 접힌 카드에 서버 출발 시각을 굵게 보여 줘요. */
@@ -178,7 +183,7 @@ type Props = {
     onStart: () => void;
 };
 
-export default function RouteCard({ route, expanded, badgeLabels = [], highlightDeparture = false, onPress, onStart, showDates = false }: Props) {
+export default function RouteCard({ route, expanded, badgeLabels = [], highlightDeparture = false, onPress, onStart, showDates = false, enterIndex = 0 }: Props) {
     const { summary } = route;
     const subwaySteps = route.steps.filter(step => step.type === 'SUBWAY');
     const lineSteps = route.steps.filter((step, index, steps) =>
@@ -193,7 +198,7 @@ export default function RouteCard({ route, expanded, badgeLabels = [], highlight
     const lastStop = subwaySteps.at(-1)?.stops.at(-1)?.name ?? '';
 
     return (
-        <View style={styles.card}>
+        <MotionView enter enterIndex={enterIndex} style={styles.card}>
             <View style={styles.topRow}>
                 <View style={[styles.tags, styles.flex]}>
                     {badgeLabels.map(label => <View key={label} style={[styles.tag, styles.tagMain]}><Text style={[styles.tagText, styles.tagMainText]}>{label}</Text></View>)}
@@ -230,7 +235,7 @@ export default function RouteCard({ route, expanded, badgeLabels = [], highlight
                 </View>)}
             </View>
             {congestionStrip(route)}
-            {expanded && <View style={styles.steps}>
+            {expanded && <EnterView distance={6} duration={180} style={styles.steps}>
                 {!!departure && <Text style={[styles.arrival, styles.timelineDeparture]}>{departure} 출발</Text>}
                 {route.steps.map((step, index) => {
                     if (step.type !== 'SUBWAY') return null;
@@ -259,17 +264,17 @@ export default function RouteCard({ route, expanded, badgeLabels = [], highlight
                     <View style={styles.arrivalFlag}><ArrivalFlag size={22} /></View>
                     <View style={styles.flex}><Text style={styles.stationTitle}>{lastStop} 도착</Text>{!!arrival && <Text style={styles.timelineHint}>{arrival} 도착 예정</Text>}</View>
                 </View>
-            </View>}
+            </EnterView>}
             <View style={styles.buttons}>
-                <Pressable style={({ pressed }) => [styles.detailButton, pressed && styles.pressed]} onPress={onPress} accessibilityRole="button" accessibilityState={{ expanded }}>
+                <MotionPressable style={({ pressed }) => [styles.detailButton, pressed && styles.pressed]} onPress={onPress} accessibilityRole="button" accessibilityState={{ expanded }}>
                     <Text style={styles.detailText}>{expanded ? '접기' : '상세 보기'}</Text>
                     <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={16} color={LV_MAIN} />
-                </Pressable>
-                <Pressable style={({ pressed }) => [styles.startButton, pressed && styles.pressed]} onPress={onStart} accessibilityRole="button">
+                </MotionPressable>
+                <MotionPressable style={({ pressed }) => [styles.startButton, pressed && styles.pressed]} onPress={onStart} accessibilityRole="button">
                     <Text style={styles.startText}>이 경로로 안내 시작</Text>
-                </Pressable>
+                </MotionPressable>
             </View>
-        </View>
+        </MotionView>
     );
 }
 

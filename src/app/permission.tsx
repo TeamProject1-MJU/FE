@@ -1,4 +1,5 @@
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { MotionPressable } from '@/components/motion/motion-pressable';
 import { Text } from '@/components/app-text';
 import Passenger from '@/components/passenger';
 import { Image } from 'expo-image';
@@ -109,7 +110,7 @@ export default function PermissionScreen() {
                 styles.actions,
                 { paddingBottom: 12 + insets.bottom, paddingLeft: 20 + insets.left, paddingRight: 20 + insets.right },
             ]}>
-                <Pressable
+                <MotionPressable
                     onPress={handleContinue}
                     disabled={requesting}
                     accessibilityState={{ disabled: requesting, busy: requesting }}
@@ -118,15 +119,15 @@ export default function PermissionScreen() {
                     style={({ pressed }) => [styles.startButton, pressed && styles.startPressed]}
                 >
                     <Text style={styles.startButtonText}>시작하기 →</Text>
-                </Pressable>
-                <Pressable
+                </MotionPressable>
+                <MotionPressable
                     onPress={handleLater}
                     disabled={requesting}
                     accessibilityRole="button"
                     style={({ pressed }) => [styles.laterButton, pressed && styles.laterPressed]}
                 >
                     <Text style={styles.laterButtonText}>나중에 할게요</Text>
-                </Pressable>
+                </MotionPressable>
             </View>
         </View>
     );

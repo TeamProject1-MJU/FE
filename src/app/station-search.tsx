@@ -25,10 +25,11 @@ import {
     KeyboardAvoidingView,
     Modal,
     Platform,
-    Pressable,
     StyleSheet,
     View,
 } from 'react-native';
+import { EnterView } from '@/components/motion/enter-view';
+import { MotionPressable } from '@/components/motion/motion-pressable';
 import { Text, TextInput } from '@/components/app-text';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -428,19 +429,19 @@ export default function StationSearchScreen() {
             <StatusBar style="dark" />
             <View style={{ paddingTop: insets.top }}>
                 <View style={styles.header}>
-                    <Pressable style={styles.backButton} onPress={goBack} accessibilityRole="button" accessibilityLabel="뒤로가기">
+                    <MotionPressable style={styles.backButton} onPress={goBack} accessibilityRole="button" accessibilityLabel="뒤로가기">
                         <Ionicons name="chevron-back" size={24} color="#25212D" />
-                    </Pressable>
+                    </MotionPressable>
                     <Text style={styles.headerTitle} numberOfLines={1} accessibilityRole="header">{headerTitle.replace(/\n/g, ' ')}</Text>
-                    <Pressable style={styles.cancelButton} onPress={goBack} accessibilityRole="button" accessibilityLabel="취소">
+                    <MotionPressable style={styles.cancelButton} onPress={goBack} accessibilityRole="button" accessibilityLabel="취소">
                         <Text style={styles.cancelText}>취소</Text>
-                    </Pressable>
+                    </MotionPressable>
                 </View>
             </View>
 
             {/* 검색창은 헤더 다음 줄에 배치해요. 약속방 용도는 알약 모양 검색창이에요. */}
             <View style={[styles.searchWrap, showTitle && styles.pickerSearchWrap]}>
-                <Pressable style={showTitle ? [styles.search, styles.pickerSearch, focused && styles.pickerSearchFocused] : styles.search} onPress={() => inputRef.current?.focus()}>
+                <MotionPressable style={showTitle ? [styles.search, styles.pickerSearch, focused && styles.pickerSearchFocused] : styles.search} onPress={() => inputRef.current?.focus()}>
                     {showTitle ? <Ionicons name="search" size={19} color={LV_MAIN} style={styles.pickerSearchIcon} /> : <View style={[styles.point, filledPoint ? styles.pointFilled : styles.pointOutline]} />}
                     <TextInput
                         ref={inputRef}
@@ -460,7 +461,7 @@ export default function StationSearchScreen() {
                         accessibilityLabel="역 이름 검색"
                     />
                     {query.length > 0 && (
-                        <Pressable
+                        <MotionPressable
                             style={styles.clearButton}
                             onPress={() => setQuery('')}
                             accessibilityRole="button"
@@ -468,9 +469,9 @@ export default function StationSearchScreen() {
                             hitSlop={8}
                         >
                             <Ionicons name="close" size={13} color={LV_CARD} />
-                        </Pressable>
+                        </MotionPressable>
                     )}
-                </Pressable>
+                </MotionPressable>
             </View>
 
             {/* 목록 (키보드 위까지만 차지) */}
@@ -483,9 +484,9 @@ export default function StationSearchScreen() {
                         {searchError && <Text style={styles.statusTitle}>{searchError.title}</Text>}
                         <Text style={styles.statusText}>{searchError ? searchError.description : '역을 검색하고 있어요'}</Text>
                         {searchError?.retry && (
-                            <Pressable style={styles.suggestChip} onPress={() => setRetryKey(value => value + 1)} accessibilityRole="button">
+                            <MotionPressable style={styles.suggestChip} onPress={() => setRetryKey(value => value + 1)} accessibilityRole="button">
                                 <Text style={styles.suggestText}>다시 시도</Text>
-                            </Pressable>
+                            </MotionPressable>
                         )}
                     </View>
                 ) : !showRecent && results.length === 0 ? (
@@ -511,22 +512,22 @@ export default function StationSearchScreen() {
                                 {recent.length > 0 && <>
                                     <View style={styles.sectionRow}>
                                         <Text style={styles.sectionTitle}>최근 검색</Text>
-                                        <Pressable style={styles.sectionAction} onPress={handleClearRecent} hitSlop={8}><Text style={styles.sectionActionText}>전체 지우기</Text></Pressable>
+                                        <MotionPressable style={styles.sectionAction} onPress={handleClearRecent} hitSlop={8}><Text style={styles.sectionActionText}>전체 지우기</Text></MotionPressable>
                                     </View>
-                                    <View style={styles.recentChips}>{recent.map(station => <Pressable key={station.id} style={styles.recentChip} onPress={() => choose(station)} accessibilityRole="button" accessibilityLabel={`${formatStationName(station.name)}${!station.isSupported ? ', 미제공 역' : ''}`}>
+                                    <View style={styles.recentChips}>{recent.map(station => <MotionPressable key={station.id} style={styles.recentChip} onPress={() => choose(station)} accessibilityRole="button" accessibilityLabel={`${formatStationName(station.name)}${!station.isSupported ? ', 미제공 역' : ''}`}>
                                         <Ionicons name="time-outline" size={14} color="#A8A3B0" />
                                         <Text style={styles.recentName}>{formatStationName(station.name)}</Text>
                                         {station.lines.map(line => <LineDot key={line.lineId} line={line} />)}
                                         {!station.isSupported && <Text style={styles.naBadgeText}>미제공</Text>}
                                         {station.id === selectedStationId && <Ionicons name="checkmark-circle" size={18} color={LV_MAIN} />}
-                                    </Pressable>)}</View>
+                                    </MotionPressable>)}</View>
                                 </>}
                             </View> : showRecent && recent.length > 0 ? (
                                 <View style={styles.sectionRow}>
                                     <Text style={styles.sectionTitle}>최근 검색</Text>
-                                    <Pressable style={styles.sectionAction} onPress={handleClearRecent} hitSlop={8}>
+                                    <MotionPressable style={styles.sectionAction} onPress={handleClearRecent} hitSlop={8}>
                                         <Text style={styles.sectionActionText}>전체 지우기</Text>
-                                    </Pressable>
+                                    </MotionPressable>
                                 </View>
                             ) : null
                         }
@@ -592,7 +593,7 @@ function StationRow({
     const supported = station.isSupported;
 
     return (
-        <Pressable
+        <MotionPressable
             style={({ pressed }) => [
                 styles.row,
                 !supported && styles.rowUnsupported,
@@ -628,7 +629,7 @@ function StationRow({
                     style={supported ? styles.checkEnd : styles.check}
                 />
             )}
-        </Pressable>
+        </MotionPressable>
     );
 }
 
@@ -691,10 +692,10 @@ function NoResults({ keyword, onRetry }: { keyword: string; onRetry: (text: stri
             {suggestions.length > 0 && (
                 <View style={styles.suggestRow}>
                     {suggestions.map((text) => (
-                        <Pressable key={text} style={styles.suggestChip} onPress={() => onRetry(text)}>
+                        <MotionPressable key={text} style={styles.suggestChip} onPress={() => onRetry(text)}>
                             <Ionicons name="search" size={13} color={LV_MAIN} />
                             <Text style={styles.suggestText}>{text}</Text>
-                        </Pressable>
+                        </MotionPressable>
                     ))}
                 </View>
             )}
@@ -722,8 +723,8 @@ function UnsupportedSheet({
 
     return (
         <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-            <Pressable style={styles.dim} onPress={onClose} accessibilityLabel="닫기" />
-            <View style={[styles.sheet, { paddingBottom: bottomInset + 20 }]}>
+            <MotionPressable feedback={false} style={styles.dim} onPress={onClose} accessibilityLabel="닫기" />
+            <EnterView distance={16} style={[styles.sheet, { paddingBottom: bottomInset + 20 }]}>
                 <View style={styles.grabber} />
 
                 <View style={styles.sheetStation}>
@@ -752,7 +753,7 @@ function UnsupportedSheet({
                         <Text style={styles.nearbyTitle}>대신 이런 역은 어떠세요?</Text>
                         <View style={styles.nearbyRow}>
                             {nearby.map(({ station: near, walkMinutes }) => (
-                                <Pressable
+                                <MotionPressable
                                     key={near.id}
                                     style={styles.nearbyChip}
                                     onPress={() => onPickNearby(near)}
@@ -762,20 +763,20 @@ function UnsupportedSheet({
                                     <LineBadge line={near.lines[0]} size={18} />
                                     <Text style={styles.suggestText}>{formatStationName(near.name)}</Text>
                                     <Text style={styles.nearbyWalk}>도보 {walkMinutes}분</Text>
-                                </Pressable>
+                                </MotionPressable>
                             ))}
                         </View>
                     </View>
                 )}
 
-                <Pressable
+                <MotionPressable
                     style={({ pressed }) => [styles.sheetButton, pressed && styles.pressed]}
                     onPress={onClose}
                     accessibilityRole="button"
                 >
                     <Text style={styles.sheetButtonText}>다른 역 검색하기</Text>
-                </Pressable>
-            </View>
+                </MotionPressable>
+            </EnterView>
         </Modal>
     );
 }
