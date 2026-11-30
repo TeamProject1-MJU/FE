@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/app-text';
-import { playSplashSound } from '@/components/splash/play-splash-sound';
+import { discardUnusedSound, playPrimedSound, primeSound } from '@/components/sound/play-sound';
 import TrainBlock from '@/components/train-block';
 
 /**
@@ -71,8 +71,12 @@ export default function SplashOverlay() {
         hasShownSplash = true;
 
         let cancelled = false;
+        let started = false;
         let running: Animated.CompositeAnimation | null = null;
         let holdTimer: ReturnType<typeof setTimeout> | null = null;
+
+        // 애니메이션보다 먼저 오디오를 준비해, 재생 시작 지연을 줄여요.
+        primeSound('splash');
 
         const showFinalScene = () => {
             cars.forEach(value => value.setValue(1));
@@ -108,14 +112,19 @@ export default function SplashOverlay() {
         AccessibilityInfo.isReduceMotionEnabled()
             .catch(() => false)
             .then(reduceMotion => {
-                if (cancelled) return;
+                if (cancelled) {
+                    discardUnusedSound('splash');
+                    return;
+                }
                 if (reduceMotion) {
+                    discardUnusedSound('splash');
                     showFinalScene();
                     holdTimer = setTimeout(() => {
                         if (!cancelled) setVisible(false);
                     }, REDUCED_MOTION_HOLD_MS);
                 } else {
-                    playSplashSound();
+                    started = true;
+                    playPrimedSound('splash');
                     play();
                 }
             });
@@ -124,6 +133,8 @@ export default function SplashOverlay() {
             cancelled = true;
             running?.stop();
             if (holdTimer) clearTimeout(holdTimer);
+            // 이미 재생을 시작했으면 오버레이가 사라져도 플레이어를 유지해 띠리링이 끝까지 나요.
+            if (!started) discardUnusedSound('splash');
         };
     }, [visible, cars, rings, underline, title, overlay]);
 

@@ -56,6 +56,7 @@ function createRuntime(env = {}, react = require('react')) {
         useWindowDimensions: () => ({ width: 390, height: 844, scale: 1, fontScale: 1 }),
         Platform: { OS: 'web', select: value => value.web },
         Keyboard: { dismiss() {} },
+        AccessibilityInfo: { isReduceMotionEnabled: async () => false, addEventListener: () => ({ remove() {} }) },
     };
     for (const name of ['ActivityIndicator', 'FlatList', 'KeyboardAvoidingView', 'Modal', 'Pressable', 'Text', 'TextInput', 'View']) native[name] = name;
     const external = {

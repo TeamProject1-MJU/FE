@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { CalendarModal, TimeWheelModal, formatAppointmentDateLabel, formatAppointmentTimeLabel } from '@/components/rooms/appointment-picker';
+import { playSound } from '@/components/sound/play-sound';
 import { formatAppointmentParam, formatMonthDay, formatTime } from '@/constants/home-mock';
 import { ApiError, isAuthError } from '@/services/api/errors';
 import { createRoom, isRoomCreateOutcomeUnknown, ROOM_CREATE_UNKNOWN_NOTICE, ROOM_NAME_MAX, roomNameLength, validateRoomName } from '@/services/room';
@@ -88,7 +89,10 @@ export default function NewRoomScreen() {
             setFailNext(false); // 다시 시도하면 성공하도록
             const room = await createRoom({ name: roomName, appointmentAt: at ? at.toISOString() : null }, fail);
             succeeded = true;
-            if (mounted.current) setCreated({ room, at: room.appointmentAt ? new Date(room.appointmentAt) : null });
+            if (mounted.current) {
+                playSound('success');
+                setCreated({ room, at: room.appointmentAt ? new Date(room.appointmentAt) : null });
+            }
         } catch (error) {
             if (!mounted.current || error instanceof ApiError && (isAuthError(error) || error.code.startsWith('TOKEN_'))) return;
             // 실패해도 입력값은 그대로 둡니다.
@@ -238,6 +242,7 @@ function CreatedView({
 
     const copy = async () => {
         await Clipboard.setStringAsync(room.roomCode);
+        playSound('tick');
         setCopied(true);
         setTimeout(() => setCopied(false), 1800);
     };

@@ -22,6 +22,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { openStationPicker, type Station } from '@/app/station-search';
 import Passenger, { type PassengerTone } from '@/components/passenger';
+import { playSound } from '@/components/sound/play-sound';
 import ParticipantTripDetail from '@/components/rooms/participant-trip-detail';
 import TrainBlock from '@/components/train-block';
 import LineBadge from '@/components/route/LineBadge';
@@ -343,6 +344,7 @@ export default function RoomRecommendationsScreen() {
             setRun(created);
             setOpenedParticipant(null);
             setView('result');
+            playSound('done');
             if (runIdParam) router.setParams({ runId: '' }); // 이전 실행 화면에서 새로 실행했으면 최근 실행으로
         } catch (error) {
             if (!context.active || scope !== roomEventsScope()) return;

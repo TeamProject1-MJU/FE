@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
+import { playSound } from '@/components/sound/play-sound';
 import { formatAppointmentParam } from '@/constants/home-mock';
 import { useMock as isMockMode } from '@/services/api/config';
 import { ApiError, isAuthError } from '@/services/api/errors';
@@ -69,7 +70,10 @@ export default function JoinRoomScreen() {
         try {
             const { roomId } = await joinRoom(code);
             succeeded = true;
-            if (mounted.current) enterRoom(roomId);
+            if (mounted.current) {
+                playSound('success');
+                enterRoom(roomId);
+            }
         } catch (caught) {
             if (!mounted.current || caught instanceof ApiError && (isAuthError(caught) || caught.code.startsWith('TOKEN_'))) return;
             // 409(이미 참여·정원 초과·처리 중)도 성공으로 바꾸지 않고 안내만 합니다.

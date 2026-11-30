@@ -10,6 +10,7 @@ import { Text } from '@/components/app-text';
 import * as Clipboard from 'expo-clipboard';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
+import { playSound } from '@/components/sound/play-sound';
 import { ApiError, isAuthError } from '@/services/api/errors';
 import { fetchInviteCode } from '@/services/room';
 import { RoomError, type RoomErrorCode } from '@/types/room';
@@ -97,6 +98,7 @@ export default function InviteCodeSheet({ visible, roomId, roomName, bottomInset
     const copy = async () => {
         if (state.status !== 'success') return;
         await Clipboard.setStringAsync(state.roomCode);
+        playSound('tick');
         setCopied(true);
         if (copyTimer.current) clearTimeout(copyTimer.current);
         copyTimer.current = setTimeout(() => setCopied(false), 2000);
