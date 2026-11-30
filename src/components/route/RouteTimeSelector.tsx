@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Modal, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { EnterView } from '@/components/motion/enter-view';
+import { MotionPressable } from '@/components/motion/motion-pressable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@/components/app-text';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -70,29 +72,29 @@ export default function RouteTimeSelector({ value, open, onOpen, onClose, onChan
 
     return (
         <>
-            <Pressable style={styles.trigger} onPress={onOpen} accessibilityRole="button" accessibilityLabel="검색 시각 선택">
+            <MotionPressable style={styles.trigger} onPress={onOpen} accessibilityRole="button" accessibilityLabel="검색 시각 선택">
                 <Ionicons name="time-outline" size={20} color={LV_MAIN} />
                 <View style={styles.triggerText}>
                     <Text style={styles.triggerCaption}>{value.mode === 'arrival' ? '도착' : '출발'} 시각 한국 시간 기준</Text>
                     <Text style={styles.triggerValue}>{formatRouteTimeSelection(value)}</Text>
                 </View>
                 <Ionicons name="chevron-down" size={18} color={LV_SECONDARY} />
-            </Pressable>
+            </MotionPressable>
             <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
                 <View style={styles.overlay}>
-                    <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="시각 선택 닫기" />
-                    <View style={[styles.sheet, styles.sheetContent, { maxHeight: availableHeight, paddingBottom: bottomPadding }]}>
+                    <MotionPressable feedback={false} style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="시각 선택 닫기" />
+                    <EnterView distance={16} style={[styles.sheet, styles.sheetContent, { maxHeight: availableHeight, paddingBottom: bottomPadding }]}>
                         <View style={[styles.header, compact && styles.compactHeader]}>
                             <View style={styles.headerSide} />
                             <Text style={styles.title}>{mode === 'arrival' ? '도착 시각 설정' : '출발 시각 설정'}</Text>
-                            <Pressable style={styles.close} onPress={onClose} accessibilityRole="button" accessibilityLabel="닫기" hitSlop={4}>
+                            <MotionPressable style={styles.close} onPress={onClose} accessibilityRole="button" accessibilityLabel="닫기" hitSlop={4}>
                                 <Ionicons name="close" size={18} color={LV_CLOSE_ICON} />
-                            </Pressable>
+                            </MotionPressable>
                         </View>
                         {TOGGLES.map(item => {
                             const on = mode === item.mode;
                             return (
-                                <Pressable key={item.mode} style={[styles.toggleRow, compact && styles.compactToggle, item.mode === 'arrival' && styles.toggleRowNext]}
+                                <MotionPressable key={item.mode} style={[styles.toggleRow, compact && styles.compactToggle, item.mode === 'arrival' && styles.toggleRowNext]}
                                     accessibilityRole="switch" accessibilityLabel={item.title} accessibilityState={{ checked: on }}
                                     onPress={() => { setMode(on ? 'now' : item.mode); setError(''); }}>
                                     <View style={styles.toggleText}>
@@ -102,7 +104,7 @@ export default function RouteTimeSelector({ value, open, onOpen, onClose, onChan
                                     <View style={[styles.track, on && styles.trackOn]}>
                                         <View style={[styles.knob, on && styles.knobOn]} />
                                     </View>
-                                </Pressable>
+                                </MotionPressable>
                             );
                         })}
                         {mode !== 'now' && (
@@ -115,12 +117,12 @@ export default function RouteTimeSelector({ value, open, onOpen, onClose, onChan
                         )}
                         {!!error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
                         <View style={styles.actions}>
-                            <Pressable style={[styles.button, styles.nowButton]} onPress={() => { onChange({ mode: 'now' }); onClose(); }} accessibilityRole="button">
+                            <MotionPressable style={[styles.button, styles.nowButton]} onPress={() => { onChange({ mode: 'now' }); onClose(); }} accessibilityRole="button">
                                 <Text style={styles.nowText}>지금 출발</Text>
-                            </Pressable>
-                            <Pressable style={[styles.button, styles.confirm]} onPress={apply} accessibilityRole="button"><Text style={styles.confirmText}>확인</Text></Pressable>
+                            </MotionPressable>
+                            <MotionPressable style={[styles.button, styles.confirm]} onPress={apply} accessibilityRole="button"><Text style={styles.confirmText}>확인</Text></MotionPressable>
                         </View>
-                    </View>
+                    </EnterView>
                 </View>
             </Modal>
         </>

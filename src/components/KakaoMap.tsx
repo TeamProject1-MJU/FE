@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { MotionPressable } from '@/components/motion/motion-pressable';
 import { Text } from '@/components/app-text';
 import { WebView } from 'react-native-webview';
 import type { RouteMarkerKind } from '@/components/map/route-marker-icons';
@@ -85,9 +86,9 @@ export default function KakaoMap({ center, myLocation, markers, centerRevision =
         />}
         {(!key || failed) && <View style={styles.error}>
             <Text style={styles.text}>지도를 불러오지 못했어요. 연결과 지도 설정을 확인해 주세요.</Text>
-            <Pressable accessibilityRole="button" onPress={() => { setReady(false); setFailed(false); setAttempt(v => v + 1); }} style={styles.retry}>
+            <MotionPressable accessibilityRole="button" onPress={() => { setReady(false); setFailed(false); setAttempt(v => v + 1); }} style={styles.retry}>
                 <Text style={styles.text}>다시 시도</Text>
-            </Pressable>
+            </MotionPressable>
         </View>}
     </View>;
 }

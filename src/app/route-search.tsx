@@ -3,11 +3,12 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } fro
 import { router, useLocalSearchParams } from 'expo-router';
 import {
     ActivityIndicator,
-    Pressable,
     ScrollView,
     StyleSheet,
     View,
 } from 'react-native';
+import { EnterView } from '@/components/motion/enter-view';
+import { MotionPressable } from '@/components/motion/motion-pressable';
 import { Text } from '@/components/app-text';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -265,9 +266,9 @@ export default function RouteSearchScreen() {
             {/* 상단 헤더 */}
             <View style={[styles.header, { marginTop: insets.top }]}>
                 {hasBack && (
-                    <Pressable style={styles.backButton} onPress={goBack} accessibilityLabel="뒤로 가기">
+                    <MotionPressable style={styles.backButton} onPress={goBack} accessibilityLabel="뒤로 가기">
                         <Ionicons name="chevron-back" size={24} color={LV_TEXT} />
-                    </Pressable>
+                    </MotionPressable>
                 )}
 
                 <Text style={styles.headerTitle}>경로 검색</Text>
@@ -298,13 +299,13 @@ export default function RouteSearchScreen() {
                         />
                     </View>
 
-                    <Pressable
+                    <MotionPressable
                         style={({ pressed }) => [styles.swapButton, pressed && styles.pressed]}
                         onPress={swapStations}
                         accessibilityLabel="출발역과 도착역 바꾸기"
                     >
                         <Ionicons name="swap-vertical" size={20} color={LV_MAIN} />
-                    </Pressable>
+                    </MotionPressable>
                 </View>
             </View>
 
@@ -326,10 +327,10 @@ export default function RouteSearchScreen() {
                 )}
 
                 {search.status === 'success' && search.data.appointmentPassed && !!search.data.notice && (
-                    <View style={styles.notice}>
+                    <EnterView distance={6} style={styles.notice}>
                         <Ionicons name="alert-circle-outline" size={17} color={LV_MAIN} />
                         <Text style={styles.noticeText}>{search.data.notice}</Text>
-                    </View>
+                    </EnterView>
                 )}
 
                 {search.status === 'success' && !search.searchTime && !sameStation && displayRoutes.length > 0 && (
@@ -338,19 +339,19 @@ export default function RouteSearchScreen() {
 
 
                 {search.status === 'idle' && (
-                    <View style={styles.empty}>
+                    <EnterView style={styles.empty}>
                         <TrainBlock line={2} size={56} />
                         <Text style={styles.emptyTitle}>{'출발역과 도착역을 선택하면\n경로를 찾아드려요'}</Text>
                         <Text style={styles.emptyText}>소요시간 요금 환승 예상 혼잡도</Text>
-                    </View>
+                    </EnterView>
                 )}
 
                 {search.status === 'loading' && (
-                    <View style={styles.loading}>
+                    <EnterView style={styles.loading}>
                         <ActivityIndicator size="large" color={LV_MAIN} />
                         <Text style={styles.loadingTitle}>경로를 찾고 있어요</Text>
                         <Text style={styles.loadingText}>잠시만 기다려 주세요</Text>
-                    </View>
+                    </EnterView>
                 )}
 
                 {search.status === 'error' && (
@@ -382,9 +383,10 @@ export default function RouteSearchScreen() {
                 )}
 
                 {search.status === 'success' && !sameStation &&
-                    displayRoutes.map(route => (
+                    displayRoutes.map((route, index) => (
                         <RouteCard
                             key={route.routeId}
+                            enterIndex={index}
                             route={route}
                             showDates={!params.roomId}
                             expanded={expandedIds.has(route.routeId)}
@@ -424,7 +426,7 @@ function StationField({
     onPress: () => void;
 }) {
     return (
-        <Pressable
+        <MotionPressable
             style={({ pressed }) => [styles.stationField, pressed && styles.pressed]}
             onPress={onPress}
             accessibilityRole="button"
@@ -435,7 +437,7 @@ function StationField({
             ) : (
                 <Text style={styles.stationPlaceholder}>{placeholder}</Text>
             )}
-        </Pressable>
+        </MotionPressable>
     );
 }
 
@@ -455,21 +457,21 @@ function Message({
     onAction?: () => void;
 }) {
     return (
-        <View style={styles.message}>
+        <EnterView style={styles.message}>
             <View style={[styles.messageIcon, { backgroundColor: iconBackground }]}>{icon}</View>
             <Text style={styles.messageTitle}>{title}</Text>
             <Text style={styles.messageText}>{description}</Text>
 
             {actionLabel && onAction && (
-                <Pressable
+                <MotionPressable
                     style={({ pressed }) => [styles.retryButton, pressed && styles.pressed]}
                     onPress={onAction}
                     accessibilityRole="button"
                 >
                     <Text style={styles.retryText}>{actionLabel}</Text>
-                </Pressable>
+                </MotionPressable>
             )}
-        </View>
+        </EnterView>
     );
 }
 

@@ -3,7 +3,8 @@
  * 현재 페이지에 JS SDK를 직접 추가하고 kakao.maps.load 콜백에서 지도를 만들어요.
  */
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { MotionPressable } from '@/components/motion/motion-pressable';
 import { Text } from '@/components/app-text';
 import type { KakaoMapProps } from '@/components/KakaoMap';
 import { createWebMap, loadMapSdk } from '@/components/map/map-web';
@@ -74,9 +75,9 @@ export default function KakaoMap(props: KakaoMapProps) {
         <div ref={container} aria-label={label} style={{ position: 'absolute', inset: 0 }} />
         {failed && <View style={styles.error}>
             <Text style={styles.text}>지도를 불러오지 못했어요. 연결과 지도 설정을 확인해 주세요.</Text>
-            <Pressable accessibilityRole="button" onPress={() => { setFailed(false); setAttempt(value => value + 1); }} style={styles.retry}>
+            <MotionPressable accessibilityRole="button" onPress={() => { setFailed(false); setAttempt(value => value + 1); }} style={styles.retry}>
                 <Text style={styles.text}>다시 시도</Text>
-            </Pressable>
+            </MotionPressable>
         </View>}
     </View>;
 }

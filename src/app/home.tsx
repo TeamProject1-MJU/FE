@@ -5,12 +5,13 @@ import {
     ActivityIndicator,
     Alert,
     LayoutChangeEvent,
-    Pressable,
     ScrollView,
     StyleSheet,
     useWindowDimensions,
     View,
 } from 'react-native';
+import { EnterView } from '@/components/motion/enter-view';
+import { MotionPressable } from '@/components/motion/motion-pressable';
 import { Text } from '@/components/app-text';
 import { router, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -222,15 +223,16 @@ export default function HomeScreen() {
                     onStationPress={onStationPress}
                     onMapPress={clearSelection}
                 /> : <MockMap />}
-                {serverMode && (homeMap.guidance || homeMap.truncated || homeMap.zoomedOut) && <View pointerEvents="none" style={{ position: 'absolute', top: insets.top + 125, alignSelf: 'center', backgroundColor: '#ffffffee', borderRadius: 8, padding: 8 }}>
+                {serverMode && (homeMap.guidance || homeMap.truncated || homeMap.zoomedOut) && <EnterView pointerEvents="none" distance={6} style={{ position: 'absolute', top: insets.top + 125, alignSelf: 'center', backgroundColor: '#ffffffee', borderRadius: 8, padding: 8 }}>
                     {!!homeMap.guidance && <Text style={{ color: SECONDARY, fontSize: 12 }}>{homeMap.guidance}</Text>}
                     {homeMap.zoomedOut ? <Text style={{ color: SECONDARY, fontSize: 12 }}>{STATION_ZOOM_GUIDANCE}</Text>
                         : homeMap.truncated && <Text style={{ color: SECONDARY, fontSize: 12 }}>일부 역만 표시했어요. 지도를 확대해 주세요.</Text>}
-                </View>}
+                </EnterView>}
             </View>
 
             {/* 상단 검색 필 */}
-            <Pressable
+            <MotionPressable
+                enter
                 style={({ pressed }) => [styles.topPanel, { top: insets.top + 10 }, pressed && styles.pressed]}
                 onPress={openStationSearch}
                 accessibilityRole="search"
@@ -240,7 +242,7 @@ export default function HomeScreen() {
                 <View style={styles.searchDivider} />
                 <Ionicons name="search-outline" size={18} color={MUTED} />
                 <Text style={styles.searchText}>어디로 갈까요?</Text>
-            </Pressable>
+            </MotionPressable>
 
             {/* 지도 우측 버튼 (시트 높이에 맞춰 위치) */}
             {sheetHeight > 0 && (
@@ -250,18 +252,20 @@ export default function HomeScreen() {
                         { bottom: tabBarHeight + sheetHeight + 12 },
                     ]}
                 >
-                    <Pressable
+                    <MotionPressable
+                        enter
                         style={({ pressed }) => [styles.mapControlButton, pressed && styles.pressed]}
                         onPress={() => serverMode ? homeMap.locate() : showPreparing('현재 위치')}
                         accessibilityLabel="현재 위치"
                     >
                         <Ionicons name="locate-outline" size={20} color={PURPLE} />
-                    </Pressable>
+                    </MotionPressable>
                 </View>
             )}
 
             {/* 하단 기능 시트 */}
-            <View
+            <EnterView
+                distance={12}
                 style={[
                     styles.sheet,
                     {
@@ -283,7 +287,7 @@ export default function HomeScreen() {
                         onSelectLine={lineId => { if (selectedStation.lines.some(line => line.lineId === lineId)) setSelectedLineId(lineId); }} />}
                     <View style={styles.meetingHeader}>
                         <Text style={styles.sectionTitle}>내 약속</Text>
-                        <Pressable
+                        <MotionPressable
                             style={({ pressed }) => [styles.allMeetingsButton, pressed && styles.pressed]}
                             onPress={() => router.replace({ pathname: '/rooms', params: { tabSwitch: '1' } })}
                             hitSlop={8}
@@ -291,12 +295,12 @@ export default function HomeScreen() {
                             accessibilityLabel="전체 보기"
                         >
                             <Text style={styles.allMeetingsText}>전체 보기</Text>
-                        </Pressable>
+                        </MotionPressable>
                     </View>
 
                     {/* ❸ 다가오는 약속 */}
                     {serverMode && meetingState.kind === 'loading' ? (
-                        <View style={styles.meetingCard} accessibilityLabel="다가오는 약속을 불러오고 있어요">
+                        <EnterView style={styles.meetingCard} accessibilityLabel="다가오는 약속을 불러오고 있어요">
                             <View style={styles.meetingBadge}>
                                 <ActivityIndicator color={PURPLE} />
                             </View>
@@ -304,9 +308,10 @@ export default function HomeScreen() {
                                 <Text style={styles.meetingTitle}>다가오는 약속</Text>
                                 <Text style={styles.meetingMeta}>약속을 불러오고 있어요</Text>
                             </View>
-                        </View>
+                        </EnterView>
                     ) : serverMode && meetingState.kind === 'error' ? (
-                        <Pressable
+                        <MotionPressable
+                            enter
                             style={({ pressed }) => [styles.meetingCard, pressed && styles.pressed]}
                             onPress={retryMeeting}
                             accessibilityRole="button"
@@ -320,20 +325,21 @@ export default function HomeScreen() {
                                 <Text style={styles.meetingMeta}>눌러서 다시 시도해 주세요</Text>
                             </View>
                             <Ionicons name="refresh" size={20} color={PURPLE} />
-                        </Pressable>
+                        </MotionPressable>
                     ) : meeting ? (
-                        <Pressable
+                        <MotionPressable
+                            enter
                             style={({ pressed }) => [styles.meetingCard, pressed && styles.pressed]}
                             onPress={openMeeting}
                             accessibilityRole="button"
                             accessibilityLabel={`다가오는 약속 ${meeting.title}`}
                         >
                             {!!meetingBadgeLabel(meeting.appointmentAt) && (
-                                <View style={styles.meetingBadge} accessibilityLabel={formatSeoulMonthDay(meeting.appointmentAt.toISOString())}>
+                                <EnterView distance={0} duration={180} style={styles.meetingBadge} accessibilityLabel={formatSeoulMonthDay(meeting.appointmentAt.toISOString())}>
                                     <Text style={styles.meetingBadgeText}>
                                         {meetingBadgeLabel(meeting.appointmentAt)}
                                     </Text>
-                                </View>
+                                </EnterView>
                             )}
 
                             <View style={styles.meetingInfo}>
@@ -346,9 +352,10 @@ export default function HomeScreen() {
                             </View>
 
                             <Ionicons name="chevron-forward" size={18} color={CHEVRON} />
-                        </Pressable>
+                        </MotionPressable>
                     ) : (
-                        <Pressable
+                        <MotionPressable
+                            enter
                             style={({ pressed }) => [styles.meetingCard, pressed && styles.pressed]}
                             onPress={() => router.replace({ pathname: '/rooms', params: { tabSwitch: '1' } })}
                         >
@@ -360,28 +367,28 @@ export default function HomeScreen() {
                                 <Text style={styles.meetingMeta}>약속방을 만들어 친구를 초대해 보세요</Text>
                             </View>
                             <Ionicons name="chevron-forward" size={18} color={CHEVRON} />
-                        </Pressable>
+                        </MotionPressable>
                     )}
                     <View style={styles.roomActions}>
-                        <Pressable
+                        <MotionPressable
                             style={({ pressed }) => [styles.roomButton, styles.createRoomButton, pressed && styles.pressed]}
                             onPress={() => router.push('/rooms/new')}
                             accessibilityRole="button"
                             accessibilityLabel="방 만들기"
                         >
                             <Text style={styles.createRoomText}>방 만들기</Text>
-                        </Pressable>
-                        <Pressable
+                        </MotionPressable>
+                        <MotionPressable
                             style={({ pressed }) => [styles.roomButton, styles.joinRoomButton, pressed && styles.pressed]}
                             onPress={() => router.push('/rooms/join')}
                             accessibilityRole="button"
                             accessibilityLabel="코드로 참여"
                         >
                             <Text style={styles.joinRoomText}>코드로 참여</Text>
-                        </Pressable>
+                        </MotionPressable>
                     </View>
                 </ScrollView>
-            </View>
+            </EnterView>
 
             {/* 하단 탭바 */}
             <BottomTabBar active="home" />

@@ -2,7 +2,9 @@ import Passenger from '@/components/passenger';
 import { formatStationName } from '@/utils/station-name';
 import { useCallback, useRef, useState } from 'react';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { EnterView } from '@/components/motion/enter-view';
+import { MotionPressable } from '@/components/motion/motion-pressable';
 import { Text } from '@/components/app-text';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -107,19 +109,20 @@ export default function RoomsScreen() {
                 <View style={styles.headerSide} />
                 <Text style={styles.headerTitle}>약속방</Text>
                 <View style={[styles.headerSide, styles.headerRight]}>
-                    <Pressable
+                    <MotionPressable
                         style={({ pressed }) => [styles.joinChip, pressed && styles.pressed]}
                         onPress={() => router.push('/rooms/join')}
                         accessibilityRole="button"
                     >
                         <Text style={styles.joinChipText}>초대 코드로 입장</Text>
-                    </Pressable>
+                    </MotionPressable>
                 </View>
             </View>
 
             <ScrollView contentContainerStyle={[styles.content, { paddingBottom: tabBarHeight + 96 }]}>
                 {!!leaveNotice && (
-                    <View
+                    <EnterView
+                        distance={6}
                         style={styles.leaveNotice}
                         accessibilityLiveRegion="polite"
                     >
@@ -127,7 +130,7 @@ export default function RoomsScreen() {
                             {leaveNotice}
                         </Text>
 
-                        <Pressable
+                        <MotionPressable
                             style={styles.noticeClose}
                             accessibilityRole="button"
                             accessibilityLabel="나가기 완료 안내 닫기"
@@ -143,8 +146,8 @@ export default function RoomsScreen() {
                                 size={18}
                                 color={MINT_DEEP}
                             />
-                        </Pressable>
-                    </View>
+                        </MotionPressable>
+                    </EnterView>
                 )}
                 {load.kind === 'loading' &&
                     [0, 1].map(key => (
@@ -160,53 +163,53 @@ export default function RoomsScreen() {
                     ))}
 
                 {load.kind === 'error' && (
-                    <View style={styles.stateBox}>
+                    <EnterView style={styles.stateBox}>
                         <Ionicons name="cloud-offline-outline" size={30} color={SECONDARY} />
                         <Text style={styles.stateTitle}>약속방 목록을 불러오지 못했어요</Text>
                         <Text style={styles.stateText}>인터넷 연결을 확인한 뒤 다시 시도해 주세요.</Text>
-                        <Pressable
+                        <MotionPressable
                             style={({ pressed }) => [styles.stateButton, pressed && styles.pressed]}
                             onPress={retry}
                             accessibilityRole="button"
                         >
                             <Ionicons name="refresh" size={16} color={CARD} />
                             <Text style={styles.stateButtonText}>다시 시도</Text>
-                        </Pressable>
-                    </View>
+                        </MotionPressable>
+                    </EnterView>
                 )}
 
                 {load.kind === 'done' && load.rooms.length === 0 && (
                     <>
-                        <View style={[styles.stateBox, styles.emptyCard]}>
+                        <EnterView style={[styles.stateBox, styles.emptyCard]}>
                             <Passenger tone="off" size={46} />
                             <Text style={styles.stateTitle}>참여 중인 약속방이 없어요</Text>
                             <Text style={styles.stateText}>
                                 새 약속방을 만들거나{'\n'}친구에게 받은 초대 코드로 입장해 보세요.
                             </Text>
-                        </View>
+                        </EnterView>
                         <View style={styles.emptyActions}>
-                            <Pressable style={({ pressed }) => [styles.emptyButton, pressed && styles.pressed]} onPress={() => router.push('/rooms/new')} accessibilityRole="button">
+                            <MotionPressable style={({ pressed }) => [styles.emptyButton, pressed && styles.pressed]} onPress={() => router.push('/rooms/new')} accessibilityRole="button">
                                 <Text style={styles.emptyButtonText}>방 만들기</Text>
-                            </Pressable>
-                            <Pressable style={({ pressed }) => [styles.emptyButton, styles.emptyJoinButton, pressed && styles.pressed]} onPress={() => router.push('/rooms/join')} accessibilityRole="button">
+                            </MotionPressable>
+                            <MotionPressable style={({ pressed }) => [styles.emptyButton, styles.emptyJoinButton, pressed && styles.pressed]} onPress={() => router.push('/rooms/join')} accessibilityRole="button">
                                 <Text style={[styles.emptyButtonText, styles.emptyJoinText]}>코드로 참여</Text>
-                            </Pressable>
+                            </MotionPressable>
                         </View>
                     </>
                 )}
 
-                {load.kind === 'done' && load.rooms.map(room => <RoomCard key={room.id} room={room} onPress={() => openRoom(room)} />)}
+                {load.kind === 'done' && load.rooms.map((room, index) => <RoomCard key={room.id} index={index} room={room} onPress={() => openRoom(room)} />)}
             </ScrollView>
 
             {/* ❸ 새 약속방 */}
-            <Pressable
+            <MotionPressable
                 style={({ pressed }) => [styles.fab, { bottom: tabBarHeight + 18 }, pressed && styles.pressed]}
                 onPress={() => router.push('/rooms/new')}
                 accessibilityRole="button"
             >
                 <Ionicons name="add" size={22} color={CARD} />
                 <Text style={styles.fabText}>새 약속방</Text>
-            </Pressable>
+            </MotionPressable>
 
             <BottomTabBar active="rooms" />
         </View>
@@ -214,7 +217,7 @@ export default function RoomsScreen() {
 }
 
 /** ❶ 약속 목록 카드 */
-function RoomCard({ room, onPress }: { room: RoomSummary; onPress: () => void }) {
+function RoomCard({ room, onPress, index = 0 }: { room: RoomSummary; onPress: () => void; index?: number }) {
     const at = room.appointmentAt ? new Date(room.appointmentAt) : null;
     const confirmed = room.status === 'CONFIRMED' && !!room.selectedStation;
 
@@ -229,7 +232,8 @@ function RoomCard({ room, onPress }: { room: RoomSummary; onPress: () => void })
         .join(', ');
 
     return (
-        <Pressable
+        <MotionPressable
+            enter={{ index }}
             style={({ pressed }) => [styles.card, pressed && styles.pressed]}
             onPress={onPress}
             accessibilityRole="button"
@@ -255,9 +259,9 @@ function RoomCard({ room, onPress }: { room: RoomSummary; onPress: () => void })
                 <View style={styles.row}>
                     <Text style={styles.roomName} numberOfLines={1}>{room.name}</Text>
                     {room.myRole === 'OWNER' && <View style={styles.ownerTag}><Text style={styles.ownerTagText}>방장</Text></View>}
-                    <View style={[styles.statusTag, confirmed ? styles.statusConfirmed : styles.statusOpen]}>
+                    <EnterView key={confirmed ? 'confirmed' : 'open'} distance={0} duration={180} style={[styles.statusTag, confirmed ? styles.statusConfirmed : styles.statusOpen]}>
                         <Text style={[styles.statusText, { color: confirmed ? '#2E7D5B' : SECONDARY }]}>{confirmed ? '약속역 확정' : '정하는 중'}</Text>
-                    </View>
+                    </EnterView>
                 </View>
                 <View style={[styles.row, styles.metaRow]}>
                     <Text style={styles.meta}>
@@ -284,7 +288,7 @@ function RoomCard({ room, onPress }: { room: RoomSummary; onPress: () => void })
                     <Ionicons name="chevron-forward" size={18} color="#B4AFBC" />
                 </View>
             </View>
-        </Pressable>
+        </MotionPressable>
     );
 }
 

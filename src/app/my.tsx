@@ -10,11 +10,12 @@ import {
     BackHandler,
     KeyboardAvoidingView,
     Platform,
-    Pressable,
     ScrollView,
     StyleSheet,
     View,
 } from 'react-native';
+import { EnterView } from '@/components/motion/enter-view';
+import { MotionPressable } from '@/components/motion/motion-pressable';
 import { Text, TextInput } from '@/components/app-text';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -115,14 +116,14 @@ export default function MyScreen() {
                         <Ionicons name="cloud-offline-outline" size={26} color={UiColors.muted} />
                         <Text style={styles.errorTitle}>내 정보를 불러오지 못했어요</Text>
                         <Text style={styles.errorText}>인터넷 연결을 확인한 뒤 다시 시도해 주세요.</Text>
-                        <Pressable
+                        <MotionPressable
                             style={({ pressed }) => [styles.retryButton, pressed && styles.pressed]}
                             onPress={loadUser}
                             accessibilityRole="button"
                         >
                             <Ionicons name="refresh" size={16} color={UiColors.white} />
                             <Text style={styles.retryText}>다시 시도</Text>
-                        </Pressable>
+                        </MotionPressable>
                     </View>
                 )}
 
@@ -136,14 +137,14 @@ export default function MyScreen() {
                                 <Text style={styles.nickname} numberOfLines={1}>
                                     {user.nickname}
                                 </Text>
-                                <Pressable
+                                <MotionPressable
                                     style={({ pressed }) => [styles.smallButton, pressed && styles.pressed]}
                                     onPress={() => setSheet('nickname')}
                                     accessibilityRole="button"
                                     accessibilityLabel="닉네임 수정"
                                 >
                                     <Text style={styles.smallButtonText}>닉네임 수정</Text>
-                                </Pressable>
+                                </MotionPressable>
                             </View>
                             {/* 로그인은 카카오만 지원 (명세 4.1) */}
                             <Text style={styles.loginType}>카카오 로그인</Text>
@@ -159,7 +160,7 @@ export default function MyScreen() {
                         const display = state === 'loading' ? null : PERMISSION_DISPLAY[state];
                         const color = state === 'granted' ? UiColors.purple : state === 'denied' ? UiColors.sheetDanger : UiColors.muted;
                         return (
-                            <Pressable
+                            <MotionPressable
                                 key={item.key}
                                 style={({ pressed }) => [
                                     styles.listRow,
@@ -181,7 +182,7 @@ export default function MyScreen() {
                                     ? <Text style={[styles.permission, { color }]}>{display.text}</Text>
                                     : <ActivityIndicator size="small" color={UiColors.muted} />}
                                 <Ionicons name="chevron-forward" size={17} color={UiColors.chevron} />
-                            </Pressable>
+                            </MotionPressable>
                         );
                     })}
                 </View>
@@ -189,20 +190,20 @@ export default function MyScreen() {
                 {/* ❸ ❹ 계정 */}
                 <Text style={styles.sectionTitle}>계정</Text>
                 <View style={styles.card}>
-                    <Pressable
+                    <MotionPressable
                         style={({ pressed }) => [styles.listRow, pressed && styles.pressed]}
                         onPress={() => setSheet('logout')}
                         accessibilityRole="button"
                     >
                         <Text style={[styles.listLabel, { color: UiColors.sheetDanger }]}>로그아웃</Text>
-                    </Pressable>
-                    <Pressable
+                    </MotionPressable>
+                    <MotionPressable
                         style={({ pressed }) => [styles.listRow, styles.listDivider, pressed && styles.pressed]}
                         onPress={() => setSheet('withdraw')}
                         accessibilityRole="button"
                     >
                         <Text style={styles.listLabel}>회원 탈퇴</Text>
-                    </Pressable>
+                    </MotionPressable>
                 </View>
 
                 {/* TODO: 이용약관·개인정보 처리방침 링크 (이슈 미정) */}
@@ -217,10 +218,10 @@ export default function MyScreen() {
             <BottomTabBar active="my" />
 
             {!!toast && (
-                <View style={[styles.toast, { bottom: tabBarHeight + 16 }]} accessibilityLiveRegion="polite">
+                <EnterView distance={8} style={[styles.toast, { bottom: tabBarHeight + 16 }]} accessibilityLiveRegion="polite">
                     <Ionicons name="checkmark-circle" size={18} color={UiColors.toastCheck} />
                     <Text style={styles.toastText}>{toast}</Text>
-                </View>
+                </EnterView>
             )}
 
             {sheet === 'nickname' && user && (
@@ -305,12 +306,12 @@ function SheetFrame({ title, onClose, children }: { title: string; onClose: () =
             style={styles.sheetLayer}
             behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
-            <Pressable style={styles.dim} onPress={onClose} accessibilityLabel="닫기" />
-            <View style={[styles.sheet, { paddingBottom: insets.bottom + 18 }]}>
+            <MotionPressable feedback={false} style={styles.dim} onPress={onClose} accessibilityLabel="닫기" />
+            <EnterView distance={16} style={[styles.sheet, { paddingBottom: insets.bottom + 18 }]}>
                 <View style={styles.sheetHandle} />
                 <Text style={styles.sheetTitle}>{title}</Text>
                 {children}
-            </View>
+            </EnterView>
         </KeyboardAvoidingView>
     );
 }
@@ -403,7 +404,7 @@ function NicknameSheet({
                 {message ?? '앞뒤 공백은 빼고 저장해요. 다른 사용자와 같은 닉네임도 쓸 수 있어요.'}
             </Text>
 
-            <Pressable
+            <MotionPressable
                 style={({ pressed }) => [styles.primary, disabled && styles.primaryDisabled, pressed && styles.pressed]}
                 onPress={save}
                 disabled={disabled}
@@ -415,15 +416,15 @@ function NicknameSheet({
                 ) : (
                     <Text style={[styles.primaryText, disabled && styles.primaryTextDisabled]}>{saveError ? '다시 저장' : '저장'}</Text>
                 )}
-            </Pressable>
-            <Pressable
+            </MotionPressable>
+            <MotionPressable
                 style={({ pressed }) => [styles.secondary, pressed && styles.pressed]}
                 onPress={close}
                 disabled={saving}
                 accessibilityRole="button"
             >
                 <Text style={styles.secondaryText}>취소</Text>
-            </Pressable>
+            </MotionPressable>
         </SheetFrame>
     );
 }
@@ -522,7 +523,7 @@ function ConfirmSheet({
                 </View>
             )}
 
-            <Pressable
+            <MotionPressable
                 style={({ pressed }) => [styles.primary, danger && styles.danger, pressed && styles.pressed]}
                 onPress={confirm}
                 disabled={busy}
@@ -533,15 +534,15 @@ function ConfirmSheet({
                 ) : (
                     <Text style={styles.primaryText}>{error ? '다시 시도' : confirmLabel}</Text>
                 )}
-            </Pressable>
-            <Pressable
+            </MotionPressable>
+            <MotionPressable
                 style={({ pressed }) => [styles.secondary, pressed && styles.pressed]}
                 onPress={close}
                 disabled={busy}
                 accessibilityRole="button"
             >
                 <Text style={styles.secondaryText}>취소</Text>
-            </Pressable>
+            </MotionPressable>
         </SheetFrame>
     );
 }

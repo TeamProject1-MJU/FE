@@ -2,11 +2,12 @@ import WebModalFrame from '@/components/web-modal-frame';
 import {
     ActivityIndicator,
     Modal,
-    Pressable,
     ScrollView,
     StyleSheet,
     View,
 } from 'react-native';
+import { EnterView } from '@/components/motion/enter-view';
+import { MotionPressable } from '@/components/motion/motion-pressable';
 import { Text } from '@/components/app-text';
 
 import {
@@ -100,13 +101,15 @@ export default function SelectedStationControls({
                 >
                     <WebModalFrame>
                         <View style={styles.backdrop}>
-                            <Pressable
+                            <MotionPressable
+                                feedback={false}
                                 style={StyleSheet.absoluteFill}
                                 onPress={cancel}
                                 disabled={busy}
                                 accessibilityLabel="확인창 닫기"
                             />
-                            <View
+                            <EnterView
+                                distance={16}
                                 style={[
                                     styles.sheet,
                                     { paddingBottom: bottomInset + 20 },
@@ -177,7 +180,7 @@ export default function SelectedStationControls({
                                         />
                                     </View>
                                 </ScrollView>
-                            </View>
+                            </EnterView>
                         </View>
                     </WebModalFrame>
                 </Modal>
@@ -202,7 +205,7 @@ function Action({
     danger?: boolean;
 }) {
     return (
-        <Pressable
+        <MotionPressable
             accessibilityRole="button"
             accessibilityState={{ disabled: !!disabled }}
             onPress={onPress}
@@ -224,7 +227,7 @@ function Action({
             >
                 {label}
             </Text>
-        </Pressable>
+        </MotionPressable>
     );
 }
 

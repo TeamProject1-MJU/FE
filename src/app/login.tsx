@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { MotionPressable } from '@/components/motion/motion-pressable';
 import { Text } from '@/components/app-text';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -56,7 +57,7 @@ export default function LoginScreen() {
             <View style={styles.spacer} />
 
             {/* 액션 영역: 카카오 버튼 + 오류 + 약관 안내 */}
-            <Pressable
+            <MotionPressable
                 style={({ pressed }) => [
                     styles.kakaoButton,
                     pressed && styles.kakaoButtonPressed,
@@ -68,7 +69,7 @@ export default function LoginScreen() {
             >
                 {loading ? <ActivityIndicator color={KAKAO_BLACK} /> : <KakaoChatIcon />}
                 <Text style={styles.kakaoButtonText}>카카오로 시작하기</Text>
-            </Pressable>
+            </MotionPressable>
 
             {message ? <Text accessibilityRole="alert" style={styles.message}>{message}</Text> : null}
 

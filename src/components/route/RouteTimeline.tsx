@@ -3,7 +3,8 @@ import TrainBlock from '@/components/train-block';
 import { formatRouteRelativeDateTime } from '@/utils/route-time';
 import { formatDirection, formatWait, formatWalkBeforeRide, formatWalkingStep, isTransferStep, shouldMergeContinuousRide } from '@/components/route/format';
 import { type ReactNode, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { MotionPressable } from '@/components/motion/motion-pressable';
 import { Text } from '@/components/app-text';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
@@ -216,7 +217,7 @@ export default function RouteTimeline({ route, onSignCheck, nextTrains, getSignC
                 const signCheck = signIssue ? (
                     <Text style={[styles.issueText, styles.actionIssue]}>{signIssue}</Text>
                 ) : (
-                    <Pressable
+                    <MotionPressable
                         style={({ pressed }) => [styles.signButton, pressed && styles.pressed]}
                         onPress={() => onSignCheck(step)}
                         hitSlop={8}
@@ -226,7 +227,7 @@ export default function RouteTimeline({ route, onSignCheck, nextTrains, getSignC
                     >
                         <Ionicons name="scan-outline" size={13} color={LV_MAIN} />
                         <Text style={styles.signText}>표지판으로 방향 확인</Text>
-                    </Pressable>
+                    </MotionPressable>
                 );
                 const finalSegment = steps[endIndex];
                 const color = step.line?.color ?? UNSUPPORTED;
@@ -316,7 +317,7 @@ export default function RouteTimeline({ route, onSignCheck, nextTrains, getSignC
 
                                 <View style={styles.actionRow}>
                                     {middle.length > 0 && (
-                                        <Pressable
+                                        <MotionPressable
                                             style={({ pressed }) => [styles.toggle, pressed && styles.pressed]}
                                             onPress={() => toggle(index)}
                                             accessibilityRole="button"
@@ -326,7 +327,7 @@ export default function RouteTimeline({ route, onSignCheck, nextTrains, getSignC
                                                 {open ? '중간역 접기' : `중간역 ${middle.length}개 보기`}
                                             </Text>
                                             <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={13} color={LV_SUB} />
-                                        </Pressable>
+                                        </MotionPressable>
                                     )}
                                     {!continuous && signCheck}
                                 </View>

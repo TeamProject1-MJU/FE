@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import {
     PanResponder,
-    Pressable,
     ScrollView,
     StyleSheet,
     View,
 } from 'react-native';
+import { MotionPressable } from '@/components/motion/motion-pressable';
 import { Text } from '@/components/app-text';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -82,7 +82,7 @@ export default function OnboardingScreen({
                         }
                     >
                         {onboardingPages.map((item, index) => (
-                            <Pressable
+                            <MotionPressable
                                 key={item.title}
                                 accessibilityRole="button"
                                 accessibilityLabel={`${index + 1}페이지로 이동`}
@@ -103,14 +103,14 @@ export default function OnboardingScreen({
                                         },
                                     ]}
                                 />
-                            </Pressable>
+                            </MotionPressable>
                         ))}
                     </View>
 
                     {/* 마지막 장도 이 공간은 그대로 유지 */}
                     <View style={styles.skipSlot}>
                         {!last && (
-                            <Pressable
+                            <MotionPressable
                                 accessibilityRole="button"
                                 onPress={finish}
                                 style={styles.skipButton}
@@ -118,7 +118,7 @@ export default function OnboardingScreen({
                                 <Text style={styles.skipText}>
                                     건너뛰기
                                 </Text>
-                            </Pressable>
+                            </MotionPressable>
                         )}
                     </View>
                 </View>
@@ -173,7 +173,7 @@ export default function OnboardingScreen({
                     edges={['bottom']}
                     style={styles.footer}
                 >
-                    <Pressable
+                    <MotionPressable
                         accessibilityRole="button"
                         onPress={next}
                         style={({ pressed }) => [
@@ -186,7 +186,7 @@ export default function OnboardingScreen({
                         >
                             {last ? '시작하기' : '다음'}  →
                         </Text>
-                    </Pressable>
+                    </MotionPressable>
                 </SafeAreaView>
             </SafeAreaView>
         </View>
