@@ -62,7 +62,7 @@ function createRuntime(env = {}, react = require('react')) {
         react,
         'react/jsx-runtime': require('react/jsx-runtime'),
         'react-native': native,
-        'expo-router': { router: { canDismiss: () => false, canGoBack: () => false, replace() {}, push() {} }, useLocalSearchParams: () => ({}) },
+        'expo-router': { router: { canDismiss: () => false, canGoBack: () => false, replace() {}, push() {} }, useLocalSearchParams: () => ({}), useIsFocused: () => true },
         'expo-status-bar': { StatusBar: 'StatusBar' },
         'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
         '@expo/vector-icons/Ionicons': 'Ionicons',
@@ -75,6 +75,14 @@ function createRuntime(env = {}, react = require('react')) {
             getCurrentPositionAsync: async () => { throw Error('위치 응답을 지정하세요'); },
         },
         'expo-image-picker': { requestCameraPermissionsAsync: async () => ({ granted: false }) },
+        'expo-camera': (() => {
+            const CameraView = function CameraView() { return 'CameraView'; };
+            CameraView.isAvailableAsync = async () => false;
+            return {
+                CameraView,
+                useCameraPermissions: () => [{ granted: false, canAskAgain: true, status: 'undetermined' }, async () => ({ granted: false, canAskAgain: true, status: 'denied' })],
+            };
+        })(),
         'expo-file-system': { Paths: { cache: { uri: 'file:///cache/' } }, File: class { constructor(uri) { this.uri = uri; } bytes() { return new Uint8Array(0); } } },
         // #187 공용 글자 컴포넌트는 화면 검사에서 react-native 의 Text·TextInput 과 같은 가짜 요소로 연결해요.
         '@/components/app-text': { Text: 'Text', TextInput: 'TextInput' },
@@ -6982,7 +6990,7 @@ test('125 mock 모드 화면은 #265 인식 체크 기준의 단계별 트리·�
         .map(([key, value]) => [key, crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex')]));
     if (process.env.UPDATE_FIXTURES === '1') {
         fs.writeFileSync(MOCK_FIXTURE125, JSON.stringify({
-            note: '#265 인식 3개 항목 체크·X와 가야 할 방향, 재촬영 선택 취소 시 기존 사진 유지를 반영했어요. serialize125 로 만들고 UPDATE_FIXTURES=1 로 갱신해요.',
+            note: '#296 네모 안 카메라·촬영 버튼 배치와 #265 인식 체크를 반영했어요. serialize125 로 만들고 UPDATE_FIXTURES=1 로 갱신해요.',
             snapshots: actual,
         }, null, 1) + '\n');
         return;
