@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import Passenger from '@/components/passenger';
+import { playSound } from '@/components/sound/play-sound';
 import { DIRECTION_LABELS } from '@/components/route/format';
 import { directionRouteIssue, normalizeDirectionRoute } from '@/utils/direction-route';
 import { buildSamples, checkDirection, LINE_COLORS, type Sample, type SampleSign } from '@/services/direction';
@@ -110,6 +111,13 @@ function errorLook(code: DirectionErrorCode): { icon: IconName; color: string; t
     if (ROUTE_ERRORS.includes(code)) return { icon: 'map-outline', color: WARNING, title: '경로를 확인하지 못했어요' };
     return { icon: code === 'NETWORK_ERROR' ? 'cloud-offline-outline' : 'hourglass-outline', color: RETAKE_COLOR, title: '분석하지 못했어요' };
 }
+
+function playVerdict(result: DirectionCheckResponse['result']) {
+    if (result === 'CORRECT') playSound('success');
+    else if (result === 'WRONG') playSound('wrong');
+    else if (result === 'RETAKE') playSound('tick');
+}
+
 
 const COMPARE_FIELDS = [
     { key: 'stationName', label: '역 이름' },
@@ -297,7 +305,7 @@ function ServerDirectionScreen() {
         let keep = false;
         try {
             const response = await checkDirection(photo, route);
-            if (current()) { setData(response); keep = true; }
+            if (current()) { setData(response); keep = true; playVerdict(response.result); }
         } catch (failure) {
             if (current() && !isAuthError(failure)) {
                 const code = failure instanceof DirectionCheckError ? failure.code : 'UNKNOWN_ERROR';
@@ -705,6 +713,7 @@ function MockDirectionScreen() {
         try {
             const data = await checkDirection(sample, expected);
             setPhase({ kind: 'result', sample, data });
+            playVerdict(data.result);
         } catch (error) {
             const code = error instanceof DirectionCheckError ? error.code : 'NETWORK_ERROR';
             setPhase({ kind: 'error', sample, code });

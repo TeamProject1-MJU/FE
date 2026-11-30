@@ -84,6 +84,7 @@ function createRuntime(env = {}, react = require('react')) {
             getCurrentPositionAsync: async () => { throw Error('위치 응답을 지정하세요'); },
         },
         'expo-image-picker': { requestCameraPermissionsAsync: async () => ({ granted: false }) },
+        'expo-audio': { createAudioPlayer: () => ({ play() {}, release() {}, volume: 1 }), setAudioModeAsync: async () => {} },
         'expo-camera': (() => {
             const CameraView = function CameraView() { return 'CameraView'; };
             CameraView.isAvailableAsync = async () => false;
@@ -139,6 +140,7 @@ function createRuntime(env = {}, react = require('react')) {
         const evaluate = new vm.Script(`(function(require, module, exports) { ${code}\n})`, { filename }).runInContext(context);
         evaluate(id => {
             if (id === '@/components/app-text') return external[id];
+            if (id.endsWith('.wav') || id.endsWith('.m4a')) return 1;
             if (id.startsWith('@/')) return load(`src/${id.slice(2)}`);
             assert.ok(Object.hasOwn(external, id), `예상하지 못한 모듈입니다: ${id}`);
             return external[id];
