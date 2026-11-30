@@ -35,7 +35,7 @@ function SelectedStationCard({ state, station, line, onClose, onSelectLine, onRe
             <View style={styles.icon}><TrainBlock size={44} color={line?.color ?? '#5C3F78'} /></View>
             <View style={styles.body}>
                 <View style={styles.stationRow}>
-                    <Text style={styles.stationName}>{formatStationName(station.name)}</Text>
+                    <Text style={styles.stationName} numberOfLines={1}>{formatStationName(station.name)}</Text>
                     <View style={styles.lineChoices}>
                         {station.lines.map(item => {
                             const selected = item.lineId === line?.lineId;
@@ -112,10 +112,10 @@ const styles = StyleSheet.create({
     selectedHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -8 },
     selectedContent: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    stationRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 4 },
-    stationName: { fontSize: 17, fontWeight: '800', color: '#25212D' },
-    lineChoices: { flexDirection: 'row', flexWrap: 'wrap' },
-    lineChoice: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+    stationRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+    stationName: { fontSize: 17, fontWeight: '800', color: '#25212D', flexShrink: 1, minWidth: 0 },
+    lineChoices: { flexDirection: 'row', flexShrink: 0 },
+    lineChoice: { minWidth: 30, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
     choiceCircle: { minWidth: 23, height: 23, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
     choiceText: { fontSize: 10, fontWeight: '800' },
     selectedLabel: { fontSize: 14, fontWeight: '700', color: '#25212D', flexShrink: 1 },
