@@ -7,6 +7,7 @@ import {
     type View,
     type ViewStyle,
 } from 'react-native';
+import type { PressableStateCallbackType } from 'react-native';
 import Animated, {
     useAnimatedStyle,
     useSharedValue,
@@ -84,7 +85,7 @@ const MotionPressableActive = forwardRef<View, MotionPressableProps>(function Mo
         [enterEnabled, reduced, enterIndex, enterDistance, enterDuration],
     );
 
-    const resolve = (isPressed: boolean) => (typeof style === 'function' ? style({ pressed: isPressed, hovered: false }) : style);
+    const resolve = (isPressed: boolean) => (typeof style === 'function' ? style({ pressed: isPressed, hovered: false } as PressableStateCallbackType) : style);
     const locksOpacity = styleOpacity(resolve(false)) != null;
     const visual = resolve(pressed);
 
