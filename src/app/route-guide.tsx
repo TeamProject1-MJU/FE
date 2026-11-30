@@ -5,7 +5,8 @@ import { formatArrivalSlack, formatRouteRelativeDateTime, formatRouteTimeSelecti
 import { formatStationName } from '@/utils/station-name';
 import { directionInputFromStep, directionStepIssue, normalizeDirectionRoute } from '@/utils/direction-route';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { MotionPressable } from '@/components/motion/motion-pressable';
 import { Text } from '@/components/app-text';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -109,9 +110,9 @@ export default function RouteGuideScreen() {
             <StatusBar style="dark" />
 
             <View style={[styles.header, { paddingTop: insets.top }]}>
-                <Pressable style={styles.backButton} onPress={goBack} accessibilityLabel="뒤로 가기">
+                <MotionPressable style={styles.backButton} onPress={goBack} accessibilityLabel="뒤로 가기">
                     <Ionicons name="chevron-back" size={24} color={LV_TEXT} />
-                </Pressable>
+                </MotionPressable>
                 <Text style={styles.headerTitle}>경로 안내</Text>
                 <View style={styles.backButton} />
             </View>
@@ -119,9 +120,9 @@ export default function RouteGuideScreen() {
             {!selected ? (
                 <View style={styles.empty}>
                     <Text style={styles.emptyTitle}>선택한 경로가 없어요</Text>
-                    <Pressable style={styles.button} onPress={() => router.replace('/route-search')}>
+                    <MotionPressable style={styles.button} onPress={() => router.replace('/route-search')}>
                         <Text style={styles.buttonText}>경로 탐색으로</Text>
-                    </Pressable>
+                    </MotionPressable>
                 </View>
             ) : selected.origin.id === selected.destination.id ? (
                 <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}>
@@ -137,9 +138,9 @@ export default function RouteGuideScreen() {
                         <Text style={styles.meta}>선택한 출발역과 도착역이 같아요.</Text>
                         <RouteNotices summary={selected.route.summary} />
                     </View>
-                    <Pressable style={styles.button} onPress={goBack}>
+                    <MotionPressable style={styles.button} onPress={goBack}>
                         <Text style={styles.buttonText}>경로 검색으로 돌아가기</Text>
-                    </Pressable>
+                    </MotionPressable>
                 </ScrollView>
             ) : (
                 <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}>
@@ -202,10 +203,10 @@ export default function RouteGuideScreen() {
 
                     {/* 지도 미리보기 */}
                     <View style={styles.mapCard}>
-                        <Pressable style={styles.mapToggle} onPress={() => setMapExpanded(value => !value)} accessibilityRole="button" accessibilityState={{ expanded: mapExpanded }}>
+                        <MotionPressable style={styles.mapToggle} onPress={() => setMapExpanded(value => !value)} accessibilityRole="button" accessibilityState={{ expanded: mapExpanded }}>
                             <Text style={styles.mapToggleText}>{mapExpanded ? '지도 접기' : '지도 미리보기'}</Text>
                             <Ionicons name={mapExpanded ? 'chevron-up' : 'chevron-down'} size={16} color={LV_MAIN} />
-                        </Pressable>
+                        </MotionPressable>
                         <View style={!mapExpanded ? { display: 'none' } : undefined}>
                             {serverMode && routeMap.data ? (
                                 <>

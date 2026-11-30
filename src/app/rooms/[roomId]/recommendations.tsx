@@ -9,12 +9,13 @@ import {
     ActivityIndicator,
     KeyboardAvoidingView,
     Platform,
-    Pressable,
     ScrollView,
     StyleSheet,
     useWindowDimensions,
     View,
 } from 'react-native';
+import { EnterView } from '@/components/motion/enter-view';
+import { MotionPressable } from '@/components/motion/motion-pressable';
 import { Text } from '@/components/app-text';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -442,9 +443,9 @@ export default function RoomRecommendationsScreen() {
     /** 입력 보기·계산 중·불러오기 화면 위쪽 (시안 07): 뒤로 + 방 이름(작은 회색), 방 이름이 없으면 "중간역 찾기" */
     const lavenderHeader = () => (
         <View style={[lv.header, { paddingTop: insets.top }]}>
-            <Pressable style={lv.backButton} onPress={goBack} accessibilityRole="button" accessibilityLabel="뒤로 가기" hitSlop={8}>
+            <MotionPressable style={lv.backButton} onPress={goBack} accessibilityRole="button" accessibilityLabel="뒤로 가기" hitSlop={8}>
                 <Ionicons name="chevron-back" size={24} color={LV_TEXT} />
-            </Pressable>
+            </MotionPressable>
             <Text style={lv.headerRoom} numberOfLines={1}>{detail?.name || '중간역 찾기'}</Text>
         </View>
     );
@@ -479,11 +480,11 @@ export default function RoomRecommendationsScreen() {
                     <Text style={lv.centerBody}>{copy.body}</Text>
                     <View style={lv.centerActions}>
                         {loadError === 'UNKNOWN' && (
-                            <Pressable style={lv.primaryButton} onPress={() => { setLoading(true); load(); }} accessibilityRole="button">
+                            <MotionPressable style={lv.primaryButton} onPress={() => { setLoading(true); load(); }} accessibilityRole="button">
                                 <Text style={lv.primaryText}>다시 시도</Text>
-                            </Pressable>
+                            </MotionPressable>
                         )}
-                        <Pressable style={lv.secondaryButton} onPress={goBack} accessibilityRole="button"><Text style={lv.secondaryText}>돌아가기</Text></Pressable>
+                        <MotionPressable style={lv.secondaryButton} onPress={goBack} accessibilityRole="button"><Text style={lv.secondaryText}>돌아가기</Text></MotionPressable>
                     </View>
                 </View>
             </View>
@@ -556,7 +557,7 @@ export default function RoomRecommendationsScreen() {
                                             )}
                                         </View>
                                         {mine && (
-                                            <Pressable
+                                            <MotionPressable
                                                 style={({ pressed }) => [lv.pickButton, departureSaving && lv.pickButtonBusy, pressed && styles.pressed]}
                                                 onPress={pickMyDeparture}
                                                 disabled={departureSaving}
@@ -565,7 +566,7 @@ export default function RoomRecommendationsScreen() {
                                                 accessibilityState={{ disabled: departureSaving, busy: departureSaving }}
                                             >
                                                 {departureSaving ? <ActivityIndicator size="small" color={LV_PURPLE} /> : <Text style={lv.pickText}>출발역</Text>}
-                                            </Pressable>
+                                            </MotionPressable>
                                         )}
                                     </View>
                                 );
@@ -579,9 +580,9 @@ export default function RoomRecommendationsScreen() {
                             {CRITERIA.map(item => {
                                 const on = criterion === item.key;
                                 return (
-                                    <Pressable key={item.key} style={[lv.segmentItem, on && lv.segmentItemOn]} onPress={() => setCriterion(item.key)} accessibilityRole="button" accessibilityState={{ selected: on }}>
+                                    <MotionPressable key={item.key} style={[lv.segmentItem, on && lv.segmentItemOn]} onPress={() => setCriterion(item.key)} accessibilityRole="button" accessibilityState={{ selected: on }}>
                                         <Text style={[lv.segmentText, on && lv.segmentTextOn]}>{item.short}</Text>
-                                    </Pressable>
+                                    </MotionPressable>
                                 );
                             })}
                         </View>
@@ -610,16 +611,16 @@ export default function RoomRecommendationsScreen() {
                         {!!notice && <View style={lv.noticeBox}><Ionicons name="information-circle-outline" size={17} color={LV_PURPLE} /><Text style={lv.noticeText}>{notice}</Text></View>}
 
                         {run && (
-                            <Pressable style={lv.linkButton} onPress={() => setView('result')} accessibilityRole="button">
+                            <MotionPressable style={lv.linkButton} onPress={() => setView('result')} accessibilityRole="button">
                                 <Text style={lv.linkText}>최근 추천 결과 보기</Text>
                                 <Ionicons name="chevron-forward" size={15} color={LV_PURPLE} />
-                            </Pressable>
+                            </MotionPressable>
                         )}
                     </ScrollView>
 
                     {/* ❼ 중간역 계산하기 */}
                     <View style={[lv.footer, { paddingBottom: insets.bottom + 14 }]}>
-                        <Pressable
+                        <MotionPressable
                             style={({ pressed }) => [lv.primaryButton, !!blockReason && lv.primaryDisabled, pressed && styles.pressed]}
                             onPress={runRecommendation}
                             disabled={!!blockReason || running}
@@ -627,7 +628,7 @@ export default function RoomRecommendationsScreen() {
                             accessibilityState={{ disabled: !!blockReason || running }}
                         >
                             <Text style={lv.primaryText}>{runError ? '다시 시도' : run ? '다시 추천받기' : '중간역 계산하기'}</Text>
-                        </Pressable>
+                        </MotionPressable>
                     </View>
                 </KeyboardAvoidingView>
             </View>
@@ -663,60 +664,60 @@ export default function RoomRecommendationsScreen() {
             <StatusBar style="dark" />
             {/* 좌우 44px 폭을 유지해 제목을 가운데에 맞춰요. */}
             <View style={[lv.header, { paddingTop: insets.top }]}>
-                <Pressable style={lv.backButton} onPress={goBack} accessibilityRole="button" accessibilityLabel="뒤로 가기" hitSlop={8}>
+                <MotionPressable style={lv.backButton} onPress={goBack} accessibilityRole="button" accessibilityLabel="뒤로 가기" hitSlop={8}>
                     <Ionicons name="chevron-back" size={24} color={LV_TEXT} />
-                </Pressable>
+                </MotionPressable>
                 <Text style={styles.headerTitle} numberOfLines={1}>추천 중간역</Text>
                 <View style={lv.backButton} />
             </View>
             <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + (showFooter ? Math.max(110, footerHeight + 16) : 32) }]} showsVerticalScrollIndicator={false}>
                 {newRecommendation && (
-                    <View style={styles.newBox}>
+                    <EnterView distance={6} style={styles.newBox}>
                         <Text style={styles.newTitle}>새 추천이 있어요</Text>
-                        <Pressable accessibilityRole="button" onPress={() => void refreshLatest(undefined, true)} style={styles.smallButton}>
+                        <MotionPressable accessibilityRole="button" onPress={() => void refreshLatest(undefined, true)} style={styles.smallButton}>
                             <Text style={styles.smallButtonText}>보기</Text>
-                        </Pressable>
-                    </View>
+                        </MotionPressable>
+                    </EnterView>
                 )}
                 <Text style={styles.summary}>{summary}</Text>
 
                 {/* 이전 실행(8.3) 표시: isStale === null 이면 판정 안 함, 다시 추천받기 없음 */}
                 {run.isStale === null && (
-                    <View style={styles.prevBox}>
+                    <EnterView distance={6} style={styles.prevBox}>
                         <Ionicons name="time-outline" size={16} color={LV_GRAY} />
                         <Text style={styles.prevText}>{formatMonthDay(createdAt)} {formatTime(createdAt)}에 실행한 이전 추천 결과예요. 최신 여부는 최근 결과에서만 확인할 수 있어요.</Text>
-                        <Pressable onPress={() => router.setParams({ runId: '' })} hitSlop={6}><Text style={styles.prevLink}>최근 결과</Text></Pressable>
-                    </View>
+                        <MotionPressable onPress={() => router.setParams({ runId: '' })} hitSlop={6}><Text style={styles.prevLink}>최근 결과</Text></MotionPressable>
+                    </EnterView>
                 )}
 
                 {/* ❶ 최신이 아님 안내 + 다시 추천받기 (최근 실행에서만) */}
                 {run.isStale === true && (
-                    <View style={styles.staleBox}>
+                    <EnterView distance={6} style={styles.staleBox}>
                         <View style={styles.flex}>
                             <Text style={styles.staleTitle}>
                                 {staleReasonText(run.staleReasons)}
                             </Text>
                             <Text style={styles.staleBody}>{blockReason ?? '지금 조건으로 다시 추천받아 보세요. 기존 약속역 후보는 그대로 남아요.'}</Text>
                         </View>
-                        <Pressable style={[styles.smallButton, !!blockReason && styles.smallButtonOff]} onPress={runRecommendation} disabled={!!blockReason || running} accessibilityRole="button" accessibilityState={{ disabled: !!blockReason || running }}>
+                        <MotionPressable style={[styles.smallButton, !!blockReason && styles.smallButtonOff]} onPress={runRecommendation} disabled={!!blockReason || running} accessibilityRole="button" accessibilityState={{ disabled: !!blockReason || running }}>
                             <Text style={styles.smallButtonText}>다시 추천받기</Text>
-                        </Pressable>
-                    </View>
+                        </MotionPressable>
+                    </EnterView>
                 )}
                 {/* 결과 보기의 "다시 추천받기"가 실패한 경우에도 안내해요 (APPOINTMENT_PASSED 등) */}
                 {runError && (
-                    <View style={lv.errorBox}>
+                    <EnterView distance={6} style={lv.errorBox}>
                         <Ionicons name="warning-outline" size={17} color={LV_ERROR} />
                         <Text style={lv.errorText}>
                             {runError.message}
                             {runError.missing?.length ? ` (${runError.missing.map(id => members.find(m => m.userId === id)?.nickname ?? id).join(', ')})` : ''}
                         </Text>
-                    </View>
+                    </EnterView>
                 )}
 
                 {/* 이렇게 이해했어요 (conditionText → appliedConstraints) */}
                 {(run.conditionText || Object.keys(run.appliedConstraints).length > 0 || understoodMessage) && (
-                    <View style={styles.understoodBox}>
+                    <EnterView style={styles.understoodBox}>
                         <View style={styles.understoodHeading}>
                             <View style={styles.understoodBadge}><Text style={styles.understoodBadgeText}>LR</Text></View>
                             <Text style={styles.understoodTitle}>이렇게 이해했어요</Text>
@@ -727,12 +728,12 @@ export default function RoomRecommendationsScreen() {
                             {Object.keys(run.appliedConstraints).length === 0 && <Text style={styles.constraintNone}>적용된 제약 없음</Text>}
                         </View>
                         {!!understoodMessage && <View style={styles.understoodNotice}><Ionicons name="information-circle-outline" size={16} color={LV_PURPLE} /><Text style={styles.understoodMessage}>{understoodMessage}</Text></View>}
-                    </View>
+                    </EnterView>
                 )}
 
                 {/* 결과 없음 (에러 아님, results: []) */}
                 {run.results.length === 0 ? (
-                    <View style={styles.emptyBox}>
+                    <EnterView style={styles.emptyBox}>
                         <View style={lv.centerIcon}><Ionicons name="search-outline" size={28} color={LV_GRAY} /></View>
                         <Text style={lv.centerTitle}>조건에 맞는 중간역이 없어요</Text>
                         <Text style={lv.centerBody}>{(serverEmptyResult && run.message) || '지금 출발역 조합으로는 모두가 갈 수 있는 중간역을 찾지 못했어요.'}</Text>
@@ -741,9 +742,9 @@ export default function RoomRecommendationsScreen() {
                             <Text style={styles.emptyAdviceText}>· 출발역이 맞는지 확인해요</Text>
                             <Text style={styles.emptyAdviceText}>· 조건을 바꾸고 싶으면 채팅에서 @링크로에게 물어봐요</Text>
                         </View>
-                        <Pressable style={[lv.primaryButton, { marginTop: 16, alignSelf: 'stretch' }]} onPress={() => setView('input')} accessibilityRole="button"><Text style={lv.primaryText}>출발역 다시 확인하기</Text></Pressable>
-                        <Pressable style={[lv.secondaryButton, styles.emptyChatButton]} onPress={() => router.replace({ pathname: '/rooms/[roomId]', params: { roomId, tab: 'chat' } })} accessibilityRole="button"><Text style={lv.secondaryText}>채팅에서 @링크로에게 물어보기</Text></Pressable>
-                    </View>
+                        <MotionPressable style={[lv.primaryButton, { marginTop: 16, alignSelf: 'stretch' }]} onPress={() => setView('input')} accessibilityRole="button"><Text style={lv.primaryText}>출발역 다시 확인하기</Text></MotionPressable>
+                        <MotionPressable style={[lv.secondaryButton, styles.emptyChatButton]} onPress={() => router.replace({ pathname: '/rooms/[roomId]', params: { roomId, tab: 'chat' } })} accessibilityRole="button"><Text style={lv.secondaryText}>채팅에서 @링크로에게 물어보기</Text></MotionPressable>
+                    </EnterView>
                 ) : result && (
                     <>
                         {/* ❷ 추천 기준 탭 (시안 3칸 세그먼트) */}
@@ -752,15 +753,15 @@ export default function RoomRecommendationsScreen() {
                                 const has = run.results.some(r => r.criterion === item.key);
                                 const on = criterion === item.key;
                                 return (
-                                    <Pressable key={item.key} style={[lv.segmentItem, styles.resultTabItem, on && lv.segmentItemOn, !has && styles.tabOff]} onPress={() => { setCriterion(item.key); setOpenedParticipant(null); }} disabled={!has} accessibilityRole="tab" accessibilityState={{ selected: on }}>
+                                    <MotionPressable key={item.key} style={[lv.segmentItem, styles.resultTabItem, on && lv.segmentItemOn, !has && styles.tabOff]} onPress={() => { setCriterion(item.key); setOpenedParticipant(null); }} disabled={!has} accessibilityRole="tab" accessibilityState={{ selected: on }}>
                                         <Text style={[lv.segmentText, styles.resultTabText, on && lv.segmentTextOn]}>{item.label}</Text>
-                                    </Pressable>
+                                    </MotionPressable>
                                 );
                             })}
                         </View>
 
                         {/* 추천 역: 작은 보라 라벨(기준) + 큰 역 이름 + 노선 색 3D 열차 */}
-                        <View style={styles.stationRow}>
+                        <EnterView key={result.criterion} style={styles.stationRow}>
                             <View style={styles.flex} onLayout={({ nativeEvent }) => setStationNameWidth(nativeEvent.layout.width)}>
                                 <Text style={styles.stationBadge}>{CRITERIA.find(c => c.key === result.criterion)?.label} 최적 중간역</Text>
                                 <Text style={[styles.stationName, { fontSize: stationNameFontSize }]}>{stationName}</Text>
@@ -770,7 +771,7 @@ export default function RoomRecommendationsScreen() {
                                     {result.recommendedStation.lines.slice(0, 3).map(line => <TrainBlock key={line.lineId} line={line.lineId} size={40} />)}
                                 </View>
                             )}
-                        </View>
+                        </EnterView>
 
                         {/* 내 출발·도착 우선 (#153): 출발 → 도착, 약속까지 여유, 탑승 열차, 계산 근거, 이전 계획 안내 */}
                         {(() => {
@@ -778,7 +779,7 @@ export default function RoomRecommendationsScreen() {
                             if (!mine) return null;
                             const slack = formatSlack(mine.slackSeconds);
                             return (
-                                <View style={styles.myTrip} accessibilityLabel="내 이동">
+                                <EnterView index={1} style={styles.myTrip} accessibilityLabel="내 이동">
                                     <Text style={styles.myTripLabel}>내 이동</Text>
                                     <Text style={styles.myTripTime}>{formatTripLine(mine, detail?.appointmentAt ?? null)}</Text>
                                     {!!slack && <Text style={[styles.myTripSlack, (mine.slackSeconds ?? 0) < 0 && styles.myTripLate]}>{slack}</Text>}
@@ -790,24 +791,24 @@ export default function RoomRecommendationsScreen() {
                                     )}
                                     <Text style={styles.myTripNote}>{sourceNote(mine.source)}</Text>
                                     {run.isStale === true && <Text style={styles.myTripStale}>{stalePlanText(run.staleReasons)}</Text>}
-                                </View>
+                                </EnterView>
                             );
                         })()}
 
                         {/* ❸ 이동 정보 요약 (흰 카드 3칸), 모두 추정치라 "예상" 라벨 */}
-                        <View style={styles.metrics}>
+                        <EnterView index={1} style={styles.metrics}>
                             <Metric label="평균 예상 시간" value={formatDurationMinutes(result.metrics.averageMinutes)} />
                             <Metric label="최대 편차" value={`${result.metrics.maxDifferenceMinutes}분`} accent />
                             <Metric label="평균 예상 요금" value={`${result.metrics.averageFare.toLocaleString()}원`} />
-                        </View>
+                        </EnterView>
                         <Text style={styles.estimateNote}>시간, 요금은 중간역을 고르기 위한 예상 값이에요. 실제 경로는 &apos;경로 자세히 보기&apos;에서 확인해요.</Text>
 
                         {/* 누가 얼마나 걸리나요 (탭하면 그림 37 상세) */}
                         <Text style={styles.sectionTitle}>누가 얼마나 걸리나요</Text>
                         <View style={styles.participants}>
-                            {result.participantTimes.map(p => (
+                            {result.participantTimes.map((p, index) => (
+                                <EnterView key={p.userId} index={index}>
                                 <ParticipantRow
-                                    key={p.userId}
                                     participant={p}
                                     tone={memberTones.get(p.userId) ?? 'other'}
                                     maxMinutes={result.metrics.maxMinutes}
@@ -818,15 +819,16 @@ export default function RoomRecommendationsScreen() {
                                     opened={openedParticipant === p.userId}
                                     onPress={() => setOpenedParticipant(prev => (prev === p.userId ? null : p.userId))}
                                 />
+                                </EnterView>
                             ))}
                             <Text style={styles.legend}>세로선은 평균, 진한 막대가 가장 오래 걸리는 사람</Text>
                         </View>
 
                         {/* ❹ 추천 이유 */}
-                        {!!result.explanation.trim() && <View style={styles.reasonBox}>
+                        {!!result.explanation.trim() && <EnterView index={2} style={styles.reasonBox}>
                             <Text style={styles.reasonTitle}>왜 이 역인가요</Text>
                             <Text style={styles.reasonText}>{result.explanation}</Text>
-                        </View>}
+                        </EnterView>}
 
                         {!!notice && <View style={lv.noticeBox}><Ionicons name="information-circle-outline" size={17} color={LV_PURPLE} /><Text style={lv.noticeText}>{notice}</Text></View>}
 
@@ -874,7 +876,7 @@ export default function RoomRecommendationsScreen() {
                                         <Text style={styles.sameStationText}>{availableCriteria.length === 3 ? '세' : '두'} 기준에서 같은 역이 가장 좋아서 비교할 게 없어요.</Text>
                                     </View>
                                 ) : otherResults.map(item => (
-                                    <Pressable
+                                    <MotionPressable
                                         key={item.criterion}
                                         style={({ pressed }) => [styles.otherRow, pressed && styles.pressed]}
                                         onPress={() => { setCriterion(item.criterion); setOpenedParticipant(null); }}
@@ -884,7 +886,7 @@ export default function RoomRecommendationsScreen() {
                                         <Text style={styles.otherStation}>{formatStationName(item.recommendedStation.name)}</Text>
                                         <Text style={styles.otherMax}>최대 {formatDurationMinutes(item.metrics.maxMinutes)}</Text>
                                         <Ionicons name="chevron-forward" size={16} color={LV_CHEVRON} />
-                                    </Pressable>
+                                    </MotionPressable>
                                 ))}
                             </>
                         )}
@@ -896,11 +898,11 @@ export default function RoomRecommendationsScreen() {
                     <View style={styles.historyBox}>
                         <Text style={styles.historyTitle}>이전 추천 기록</Text>
                         {history.filter(item => item.runId !== run.runId).slice(0, 3).map(item => (
-                            <Pressable key={item.runId} style={styles.historyRow} onPress={() => router.setParams({ runId: item.runId })} accessibilityRole="button">
+                            <MotionPressable key={item.runId} style={styles.historyRow} onPress={() => router.setParams({ runId: item.runId })} accessibilityRole="button">
                                 <Ionicons name="time-outline" size={15} color={LV_GRAY} />
                                 <Text style={styles.historyText}>{formatMonthDay(new Date(item.createdAt))} {formatTime(new Date(item.createdAt))} 실행</Text>
                                 <Ionicons name="chevron-forward" size={15} color={LV_CHEVRON} />
-                            </Pressable>
+                            </MotionPressable>
                         ))}
                     </View>
                 )}
@@ -912,12 +914,12 @@ export default function RoomRecommendationsScreen() {
                     const height = nativeEvent.layout.height;
                     setFooterHeight(previous => previous === height ? previous : height);
                 }}>
-                    <Pressable style={({ pressed }) => [styles.footerSecondary, !me?.departureStation && styles.secondaryOff, pressed && styles.pressed]} onPress={() => openRoute(result)} disabled={!me?.departureStation} accessibilityRole="button">
+                    <MotionPressable style={({ pressed }) => [styles.footerSecondary, !me?.departureStation && styles.secondaryOff, pressed && styles.pressed]} onPress={() => openRoute(result)} disabled={!me?.departureStation} accessibilityRole="button">
                         <Text style={styles.footerSecondaryText}>경로 자세히 보기</Text>
-                    </Pressable>
-                    <Pressable style={({ pressed }) => [styles.footerPrimary, shareDisabled && styles.footerPrimaryOff, pressed && styles.pressed]} onPress={() => shareAsCandidate(result)} disabled={shareDisabled} accessibilityLabel={shareLabel === '후보에 있어요' ? '이미 약속역 후보에 있어요' : shareLabel} accessibilityRole="button" accessibilityState={{ disabled: shareDisabled, busy: sharing }}>
+                    </MotionPressable>
+                    <MotionPressable style={({ pressed }) => [styles.footerPrimary, shareDisabled && styles.footerPrimaryOff, pressed && styles.pressed]} onPress={() => shareAsCandidate(result)} disabled={shareDisabled} accessibilityLabel={shareLabel === '후보에 있어요' ? '이미 약속역 후보에 있어요' : shareLabel} accessibilityRole="button" accessibilityState={{ disabled: shareDisabled, busy: sharing }}>
                         <Text style={styles.footerPrimaryText}>{shareLabel}</Text>
-                    </Pressable>
+                    </MotionPressable>
                 </View>
             )}
         </View>
@@ -952,7 +954,7 @@ function ParticipantRow({ participant: p, tone, maxMinutes, averageMinutes, mine
     const averageLeft = Math.min(100, Math.max(0, (averageMinutes / scale) * 100));
     const longest = p.travelMinutes >= maxMinutes;
     return (
-        <Pressable style={styles.participant} onPress={onPress} accessibilityRole="button" accessibilityState={{ expanded: opened }} accessibilityLabel={`${p.nickname} 예상 ${formatDurationMinutes(p.travelMinutes)}`}>
+        <MotionPressable style={styles.participant} onPress={onPress} accessibilityRole="button" accessibilityState={{ expanded: opened }} accessibilityLabel={`${p.nickname} 예상 ${formatDurationMinutes(p.travelMinutes)}`}>
             <View style={styles.participantRow}>
                 <Passenger tone={tone} size={32} />
                 <View style={styles.participantWho}>
@@ -973,7 +975,7 @@ function ParticipantRow({ participant: p, tone, maxMinutes, averageMinutes, mine
                 <View style={[styles.barAverage, { left: `${averageLeft}%` }]} />
             </View>
             {opened && <ParticipantTripDetail participant={p} appointmentAt={appointmentAt} stalePlan={stalePlan} />}
-        </Pressable>
+        </MotionPressable>
     );
 }
 

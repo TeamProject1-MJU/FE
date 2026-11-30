@@ -6,11 +6,13 @@ import {
     ActivityIndicator,
     KeyboardAvoidingView,
     Platform,
-    Pressable,
     ScrollView,
     StyleSheet,
     View,
 } from 'react-native';
+import { EnterView } from '@/components/motion/enter-view';
+import { MotionPressable } from '@/components/motion/motion-pressable';
+import { MotionView } from '@/components/motion/motion-view';
 import { Text } from '@/components/app-text';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -479,7 +481,7 @@ export default function RoomDetailScreen() {
                     <View style={styles.headerRight}>
                         {/* 그림 28 ❻ 초대 코드: 현재 방장(myRole)에게만 보입니다 (명세 7.9). 누르면 초대 코드 시트 */}
                         {isOwner && (
-                            <Pressable
+                            <MotionPressable
                                 style={styles.codeChip}
                                 onPress={() => setSheet('invite')}
                                 accessibilityRole="button"
@@ -487,12 +489,12 @@ export default function RoomDetailScreen() {
                             >
                                 <Ionicons name="key-outline" size={14} color={NAVY} />
                                 <Text style={styles.codeText}>{inviteCode ?? '초대 코드'}</Text>
-                            </Pressable>
+                            </MotionPressable>
                         )}
                         {/* 그림 28 ❽ 나가기: 모든 멤버 */}
-                        <Pressable style={styles.iconButton} onPress={() => setSheet('leave')} accessibilityLabel="약속방 나가기">
+                        <MotionPressable style={styles.iconButton} onPress={() => setSheet('leave')} accessibilityLabel="약속방 나가기">
                             <Ionicons name="exit-outline" size={23} color={NAVY} />
-                        </Pressable>
+                        </MotionPressable>
                     </View>
                 }
             />
@@ -511,10 +513,10 @@ export default function RoomDetailScreen() {
                     <View style={styles.rowBetween}>
                         <Text style={styles.roomName}>{detail.name}</Text>
                         {isOwner && (
-                            <Pressable style={styles.editButton} onPress={() => router.push(`/rooms/${detail.id}/edit`)} accessibilityRole="button">
+                            <MotionPressable style={styles.editButton} onPress={() => router.push(`/rooms/${detail.id}/edit`)} accessibilityRole="button">
                                 <Ionicons name="create-outline" size={14} color={MINT} />
                                 <Text style={styles.editText}>수정</Text>
-                            </Pressable>
+                            </MotionPressable>
                         )}
                     </View>
                     <View style={styles.infoRow}>
@@ -528,11 +530,11 @@ export default function RoomDetailScreen() {
 
                 </View>
                 <View style={styles.roomCard}>
-                    <View style={[styles.statusChip, station && styles.statusChipDone]}>
+                    <EnterView key={station ? 'set' : 'open'} distance={0} duration={180} style={[styles.statusChip, station && styles.statusChipDone]}>
                         <Text style={[styles.statusText, station && styles.statusTextDone]}>{station ? '약속역 확정' : '약속역 정하는 중'}</Text>
-                    </View>
+                    </EnterView>
                     {/* 약속역: 확정 / 미확정 */}
-                    <View style={styles.stationStrip}>
+                    <MotionView style={styles.stationStrip}>
                         {station ? (
                             <>
                                 <View style={styles.flex}>
@@ -546,9 +548,9 @@ export default function RoomDetailScreen() {
                                         ))}
                                     </View>
                                 </View>
-                                <Pressable style={[styles.stripButton, styles.stripPrimary]} onPress={openMyRoute} accessibilityRole="button" accessibilityLabel="확정 약속역까지 내 경로 보기">
+                                <MotionPressable style={[styles.stripButton, styles.stripPrimary]} onPress={openMyRoute} accessibilityRole="button" accessibilityLabel="확정 약속역까지 내 경로 보기">
                                     <Text style={[styles.stripButtonText, styles.stripPrimaryText]}>내 경로 보기</Text>
-                                </Pressable>
+                                </MotionPressable>
                             </>
                         ) : (
                             <>
@@ -562,12 +564,12 @@ export default function RoomDetailScreen() {
                                                 : `후보 ${proposalItems.length}개 검토 중`}
                                     </Text>
                                 </View>
-                                <Pressable style={[styles.stripButton, styles.stripPrimary]} onPress={openRecommendations}>
+                                <MotionPressable style={[styles.stripButton, styles.stripPrimary]} onPress={openRecommendations}>
                                     <Text style={[styles.stripButtonText, styles.stripPrimaryText]}>추천받기</Text>
-                                </Pressable>
+                                </MotionPressable>
                             </>
                         )}
-                    </View>
+                    </MotionView>
                     <SelectedStationControls
                         detail={detail}
                         controller={stationManager}
@@ -577,10 +579,10 @@ export default function RoomDetailScreen() {
                 </View>
                 {/* 출발역을 설정하면 안내는 저절로 사라져요. */}
                 {!!station && !!routeHint && !detail.members.find(item => item.userId === myUserId)?.departureStation && (
-                    <View style={styles.routeHint} accessibilityRole="alert">
+                    <EnterView distance={6} style={styles.routeHint} accessibilityRole="alert">
                         <Ionicons name="information-circle-outline" size={16} color={MINT} />
                         <Text style={styles.routeHintText}>{routeHint}</Text>
-                    </View>
+                    </EnterView>
                 )}
 
                 {/* 멤버 · 출발역 (그림 28 ❼) */}
@@ -589,10 +591,10 @@ export default function RoomDetailScreen() {
                         <Text style={styles.cardTitle}>멤버</Text>
                         <Text style={styles.counter}>출발역 {setCount}/{detail.members.length}명 설정</Text>
                     </View>
-                    {detail.members.map(member => {
+                    {detail.members.map((member, index) => {
                         const mine = member.userId === myUserId;
                         return (
-                            <View key={member.userId} style={styles.memberRow}>
+                            <EnterView key={member.userId} index={index} style={styles.memberRow}>
                                 <MemberAvatar tone={memberTone(member.userId, myUserId)} size={32} isOwner={member.userId === detail.ownerId} />
                                 <View style={styles.flex}>
                                     <View style={styles.nameRow}>
@@ -628,16 +630,16 @@ export default function RoomDetailScreen() {
                                             <ActivityIndicator size="small" color={NAVY} />
                                         </View>
                                     ) : departureFailed ? (
-                                        <Pressable style={[styles.smallButton, styles.smallButtonRetry]} onPress={() => saveDeparture(departureFailed.station)} accessibilityRole="button">
+                                        <MotionPressable style={[styles.smallButton, styles.smallButtonRetry]} onPress={() => saveDeparture(departureFailed.station)} accessibilityRole="button">
                                             <Text style={[styles.smallButtonText, { color: WHITE }]}>다시 시도</Text>
-                                        </Pressable>
+                                        </MotionPressable>
                                     ) : (
-                                        <Pressable style={styles.smallButton} onPress={pickDeparture} accessibilityRole="button" accessibilityLabel={member.departureStation ? '내 출발역 변경' : '내 출발역 설정'}>
+                                        <MotionPressable style={styles.smallButton} onPress={pickDeparture} accessibilityRole="button" accessibilityLabel={member.departureStation ? '내 출발역 변경' : '내 출발역 설정'}>
                                             <Text style={styles.smallButtonText}>{member.departureStation ? '출발역 변경' : '출발역 설정'}</Text>
-                                        </Pressable>
+                                        </MotionPressable>
                                     )
                                 )}
-                            </View>
+                            </EnterView>
                         );
                     })}
                 </View>
@@ -648,10 +650,10 @@ export default function RoomDetailScreen() {
                         ['chat', '채팅', 'chatbubble-ellipses-outline'],
                         ['vote', proposals.status === 'ready' ? `약속역 후보 ${proposalItems.length}` : '약속역 후보', 'checkbox-outline'],
                     ] as const).map(([key, title, icon]) => (
-                        <Pressable key={key} style={[styles.tab, tab === key && styles.tabActive]} onPress={() => { setTab(key); setNotice(''); }}>
+                        <MotionPressable key={key} style={[styles.tab, tab === key && styles.tabActive]} onPress={() => { setTab(key); setNotice(''); }}>
                             <Ionicons name={icon} size={17} color={tab === key ? MINT : SECONDARY} />
                             <Text style={[styles.tabText, tab === key && styles.tabTextActive]}>{title}</Text>
-                        </Pressable>
+                        </MotionPressable>
                     ))}
                 </View>
 
@@ -758,9 +760,9 @@ function Header({ topInset, onBack, right }: { topInset: number; onBack: () => v
     return (
         <View style={[styles.header, { paddingTop: topInset + 10 }]}>
             <Text style={styles.headerTitle} pointerEvents="none">약속방</Text>
-            <Pressable style={styles.iconButton} onPress={onBack} accessibilityLabel="뒤로 가기">
+            <MotionPressable style={styles.iconButton} onPress={onBack} accessibilityLabel="뒤로 가기">
                 <Ionicons name="chevron-back" size={25} color={NAVY} />
-            </Pressable>
+            </MotionPressable>
             <View style={styles.headerSide}>{right}</View>
         </View>
     );
@@ -796,13 +798,13 @@ function ErrorState({ error, onRetry }: { error: LoadError; onRetry: () => void 
             <Ionicons name={content.icon} size={40} color={SECONDARY} />
             <Text style={styles.stateTitle}>{content.title}</Text>
             <Text style={styles.caption}>{content.body}</Text>
-            <Pressable style={styles.primaryButton} onPress={content.onPress}>
+            <MotionPressable style={styles.primaryButton} onPress={content.onPress}>
                 <Text style={styles.primaryText}>{content.action}</Text>
-            </Pressable>
+            </MotionPressable>
             {error !== 'ROOM_NOT_FOUND' && (
-                <Pressable onPress={() => router.replace('/rooms')} style={styles.linkButton}>
+                <MotionPressable onPress={() => router.replace('/rooms')} style={styles.linkButton}>
                     <Text style={styles.linkText}>약속방 목록으로</Text>
-                </Pressable>
+                </MotionPressable>
             )}
         </View>
     );

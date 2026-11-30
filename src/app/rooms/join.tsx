@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { router } from 'expo-router';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
+import { MotionPressable } from '@/components/motion/motion-pressable';
 import { Text, TextInput } from '@/components/app-text';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -92,9 +93,9 @@ export default function JoinRoomScreen() {
         <View style={styles.root}>
             <StatusBar style="dark" />
             <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
-                <Pressable onPress={goBack} style={styles.backButton} accessibilityLabel="뒤로 가기">
+                <MotionPressable onPress={goBack} style={styles.backButton} accessibilityLabel="뒤로 가기">
                     <Ionicons name="chevron-back" size={25} color={NAVY} />
-                </Pressable>
+                </MotionPressable>
                 <Text style={styles.headerText}>약속방 입장</Text>
                 <View style={styles.backButton} />
             </View>
@@ -156,7 +157,7 @@ export default function JoinRoomScreen() {
                     </Text>
                 )}
 
-                <Pressable
+                <MotionPressable
                     style={({ pressed }) => [styles.primaryButton, !ready && styles.primaryDisabled, pressed && styles.pressed]}
                     onPress={join}
                     disabled={!ready}
@@ -169,16 +170,16 @@ export default function JoinRoomScreen() {
                             {error?.code === 'ROOM_BUSY' || error?.code === 'UNKNOWN' ? '다시 시도' : '입장하기'}
                         </Text>
                     )}
-                </Pressable>
+                </MotionPressable>
 
                 {error?.code === 'ALREADY_JOINED' && (
-                    <Pressable
+                    <MotionPressable
                         style={[styles.outlineButton, { marginTop: 12 }]}
                         onPress={() => error.roomId ? enterRoom(error.roomId) : router.replace('/rooms')}
                         accessibilityRole="button"
                     >
                         <Text style={styles.outlineText}>{error.roomId ? '참여 중인 방으로 가기' : '참여 중인 방 목록 보기'}</Text>
-                    </Pressable>
+                    </MotionPressable>
                 )}
 
                 <View style={styles.dividerRow}>
@@ -188,14 +189,14 @@ export default function JoinRoomScreen() {
                 </View>
 
                 {/* ❺ 새 약속방 만들기 */}
-                <Pressable
+                <MotionPressable
                     style={({ pressed }) => [styles.outlineButton, pressed && styles.pressed]}
                     onPress={() => router.replace('/rooms/new')}
                     accessibilityRole="button"
                 >
                     <Ionicons name="add" size={20} color={MINT} />
                     <Text style={styles.outlineText}>새 약속방 만들기</Text>
-                </Pressable>
+                </MotionPressable>
             </View>
         </View>
     );

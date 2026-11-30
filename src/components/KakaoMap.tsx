@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { MotionPressable } from '@/components/motion/motion-pressable';
 import { Text } from '@/components/app-text';
 import { WebView } from 'react-native-webview';
 import type { RouteMarkerKind } from '@/components/map/route-marker-icons';
 import type { Coordinate, MapBounds } from '@/utils/home-map';
 import { buildMapHtml, isAllowedMapNavigation, parseMapMessage } from '@/components/map/map-html';
+import { usePrefersReducedMotion } from '@/hooks/use-reduced-motion';
 
 /** kind가 있는 경로 마커는 전용 아이콘, 그 외에는 기존 color·isSupported 색의 점이에요. */
 export type MapMarker = Coordinate & { id: number; isSupported: boolean; color?: string; kind?: RouteMarkerKind };
@@ -43,6 +45,7 @@ export default function KakaoMap({ center, myLocation, markers, centerRevision =
     useEffect(() => { failRef.current = onError; }, [onError]);
     const fail = () => { setFailed(true); failRef.current?.(); };
     const stationSelection = !!onStationPress;
+    const reduceMotion = usePrefersReducedMotion();
 
     useEffect(() => {
         if (!key || ready || failed) return;
@@ -53,9 +56,9 @@ export default function KakaoMap({ center, myLocation, markers, centerRevision =
         if (!ready || failed) return;
         // 선택 값은 넘겼을 때만 메시지에 넣어요. 홈 지도의 메시지는 이전과 같아요.
         const fit = fitBounds ? { bounds: fitBounds, revision: fitRevision } : undefined;
-        const selection = stationSelection ? { stationSelection: true, selectedStationId: selectedStationId ?? null, selectedStationName, selectedStationColor } : {};
+        const selection = stationSelection ? { stationSelection: true, selectedStationId: selectedStationId ?? null, selectedStationName, selectedStationColor, ...(reduceMotion ? { reduceMotion: true } : {}) } : {};
         web.current?.postMessage(JSON.stringify({ type: 'state', center, myLocation, markers, revision: centerRevision, lines, fit, ...selection }));
-    }, [ready, failed, center, myLocation, markers, centerRevision, lines, fitBounds, fitRevision, selectedStationId, selectedStationName, selectedStationColor, stationSelection]);
+    }, [ready, failed, center, myLocation, markers, centerRevision, lines, fitBounds, fitRevision, selectedStationId, selectedStationName, selectedStationColor, stationSelection, reduceMotion]);
 
     return <View style={[styles.container, { marginBottom: bottomInset }]}>
         {!!key && !failed && <WebView
@@ -85,9 +88,9 @@ export default function KakaoMap({ center, myLocation, markers, centerRevision =
         />}
         {(!key || failed) && <View style={styles.error}>
             <Text style={styles.text}>지도를 불러오지 못했어요. 연결과 지도 설정을 확인해 주세요.</Text>
-            <Pressable accessibilityRole="button" onPress={() => { setReady(false); setFailed(false); setAttempt(v => v + 1); }} style={styles.retry}>
+            <MotionPressable accessibilityRole="button" onPress={() => { setReady(false); setFailed(false); setAttempt(v => v + 1); }} style={styles.retry}>
                 <Text style={styles.text}>다시 시도</Text>
-            </Pressable>
+            </MotionPressable>
         </View>}
     </View>;
 }

@@ -1,8 +1,11 @@
 import { formatStationName } from '@/utils/station-name';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { AccessibilityInfo, ActivityIndicator, Alert, Animated, Easing, Image, Linking, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { EnterView } from '@/components/motion/enter-view';
+import { MotionPressable } from '@/components/motion/motion-pressable';
 import { Text } from '@/components/app-text';
+import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { File, Paths } from 'expo-file-system';
@@ -155,6 +158,32 @@ function ServerDirectionScreen() {
     const [photoRatio, setPhotoRatio] = useState<{ uri: string; ratio: number } | null>(null);
     const [photoBox, setPhotoBox] = useState({ width: 0, height: 0 });
     const photoUri = previewUri;
+    // 네모 안에 실시간 카메라. 화면을 떠나면 끄고, 기기에 카메라가 없으면 기존 촬영으로 돌아가요.
+    const isFocused = useIsFocused();
+    const cameraRef = useRef<CameraView>(null);
+    const [cameraPermission, requestCameraPermission] = useCameraPermissions();
+    const [cameraAvailable, setCameraAvailable] = useState<boolean | null>(null);
+    const [cameraReady, setCameraReady] = useState(false);
+    const bindCamera = useCallback((node: CameraView | null) => {
+        cameraRef.current = node;
+        if (!node) setCameraReady(false);
+    }, []);
+    useEffect(() => {
+        let alive = true;
+        // 웹은 카메라가 있을 때만 true. 네이티브는 이 함수가 없으면 미리보기를 시도하고, 실패하면 기존 촬영으로 돌아가요.
+        CameraView.isAvailableAsync().then(
+            available => { if (alive) setCameraAvailable(available); },
+            () => { if (alive) setCameraAvailable(Platform.OS !== 'web'); },
+        );
+        return () => { alive = false; };
+    }, []);
+    const allowCamera = () => {
+        if (cameraPermission && !cameraPermission.canAskAgain) {
+            void Linking.openSettings().catch(() => Alert.alert('설정 앱에서 카메라 권한을 허용해 주세요.'));
+            return;
+        }
+        void requestCameraPermission();
+    };
     useEffect(() => {
         if (!photoUri) return;
         let alive = true;
@@ -186,6 +215,10 @@ function ServerDirectionScreen() {
     };
     const pick = async (camera: boolean) => {
         if (inFlight.current || !validRoute) return;
+        if (camera && cameraAvailable === true && !cameraPermission?.granted) {
+            allowCamera();
+            return;
+        }
         lastPickCamera.current = camera;
         inFlight.current = true; setBusy('pick');
         const id = ++requestId.current;
@@ -193,18 +226,31 @@ function ServerDirectionScreen() {
         let chosenUri: string | undefined;
         const current = () => active.current && id === requestId.current && generation === getSessionGeneration();
         try {
-            const permission = camera ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
-            if (!current()) return;
-            if (!permission.granted) {
-                Alert.alert('사진 접근 권한이 필요해요', '설정 앱에서 카메라 / 사진 권한을 허용해 주세요.', [
-                    { text: '취소', style: 'cancel' }, { text: '설정 열기', onPress: () => { void Linking.openSettings().catch(() => Alert.alert('설정 앱에서 권한을 변경해 주세요.')); } },
-                ]);
-                return;
+            let asset: { uri: string; width: number; height: number } | undefined;
+            if (camera && cameraAvailable === true && cameraPermission?.granted) {
+                const view = cameraRef.current;
+                if (view) {
+                    if (!cameraReady) return;
+                    const picture = await view.takePictureAsync({ quality: 1, base64: false, exif: false });
+                    if (!current() || !picture?.uri) return;
+                    asset = { uri: picture.uri, width: picture.width, height: picture.height };
+                }
             }
-            const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1, exif: false, base64: false };
-            const result = camera ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
-            if (result.canceled) return;
-            const asset = result.assets[0];
+            if (!asset) {
+                const permission = camera ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
+                if (!current()) return;
+                if (!permission.granted) {
+                    Alert.alert('사진 접근 권한이 필요해요', '설정 앱에서 카메라 / 사진 권한을 허용해 주세요.', [
+                        { text: '취소', style: 'cancel' }, { text: '설정 열기', onPress: () => { void Linking.openSettings().catch(() => Alert.alert('설정 앱에서 권한을 변경해 주세요.')); } },
+                    ]);
+                    return;
+                }
+                const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1, exif: false, base64: false };
+                const result = camera ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
+                if (result.canceled) return;
+                const picked = result.assets[0];
+                asset = { uri: picked.uri, width: picked.width, height: picked.height };
+            }
             // 실제 새 사진을 받았을 때만 교체해요. 취소·권한 거부는 이전 사진·결과를 유지해요.
             chosenUri = asset.uri;
             if (current()) { setError(null); setData(null); setPhoto(null); setPreviewUri(asset.uri); clean(asset.uri); }
@@ -280,13 +326,17 @@ function ServerDirectionScreen() {
     const stage: ServerStage = !validRoute ? 'route' : busy === 'analyze' ? 'analyzing' : busy === 'pick' ? 'picking'
         : data ? 'result' : error ? 'error' : photo ? 'photo' : 'idle';
     const locked = busy !== null;
+    const previewFrame = !photoUri && stage !== 'route' && !(stage === 'result' && data);
+    const showInlineCamera = isFocused && previewFrame && cameraAvailable === true && cameraPermission?.granted === true;
+    const showCameraPermission = previewFrame && cameraAvailable === true && cameraPermission != null && !cameraPermission.granted;
     const pickButtons = (primary: boolean) => {
         const capture = primary && (stage === 'idle' || stage === 'picking');
+        const shutterDisabled = locked || (showInlineCamera && !cameraReady);
         return (
             <View style={[styles.buttonRow, capture && styles.captureActions]}>
                 {capture && <View style={styles.captureSide} />}
                 <View style={capture ? styles.captureCenter : styles.flex}>
-                    <ServerButton icon="camera" label="표지판 촬영" shutter={capture} variant={primary ? 'fill' : 'outline'} disabled={locked} onPress={() => { void pick(true); }} />
+                    <ServerButton icon="camera" label="표지판 촬영" shutter={capture} variant={primary ? 'fill' : 'outline'} disabled={shutterDisabled} onPress={() => { void pick(true); }} />
                 </View>
                 <View style={capture ? styles.captureSide : styles.flex}>
                     <ServerButton icon="image-outline" label="갤러리 선택" captureGallery={capture} variant="outline" disabled={locked} onPress={() => { void pick(false); }} />
@@ -306,9 +356,9 @@ function ServerDirectionScreen() {
 
             {/* 헤더 (mock 화면과 같은 모양) */}
             <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
-                <Pressable style={styles.headerButton} onPress={goBack} accessibilityRole="button" accessibilityLabel="닫기">
+                <MotionPressable style={styles.headerButton} onPress={goBack} accessibilityRole="button" accessibilityLabel="닫기">
                     <Ionicons name="close" size={24} color={PURPLE} />
-                </Pressable>
+                </MotionPressable>
                 <Text style={styles.headerTitle}>표지판 확인</Text>
                 <View style={styles.headerButton} />
             </View>
@@ -340,7 +390,7 @@ function ServerDirectionScreen() {
                                 <Ionicons name="image-outline" size={16} color={PURPLE} />
                             </View>
                             <Text style={styles.photoMetaText}>선택한 사진</Text>
-                            <Pressable
+                            <MotionPressable
                                 style={({ pressed }) => [styles.photoChange, pressed && styles.pressed, locked && styles.disabled]}
                                 onPress={() => { void pick(lastPickCamera.current); }}
                                 disabled={locked}
@@ -349,7 +399,7 @@ function ServerDirectionScreen() {
                                 accessibilityState={locked ? { disabled: true } : undefined}
                             >
                                 <Text style={styles.photoChangeText}>바꾸기</Text>
-                            </Pressable>
+                            </MotionPressable>
                         </View>
                     </View>
                 ) : (
@@ -357,8 +407,32 @@ function ServerDirectionScreen() {
                     <View style={styles.frame}>
                         {stage === 'result' && data ? (
                             <Ionicons name={RESULT_LOOK[data.result].icon} size={58} color={RESULT_LOOK[data.result].color} />
+                        ) : stage === 'route' ? (
+                            <Ionicons name="map-outline" size={54} color="rgba(92,63,120,0.3)" />
+                        ) : showInlineCamera ? (
+                            <CameraView
+                                ref={bindCamera}
+                                style={StyleSheet.absoluteFill}
+                                facing="back"
+                                mode="picture"
+                                mute
+                                onCameraReady={() => setCameraReady(true)}
+                                onMountError={() => { setCameraAvailable(false); setCameraReady(false); }}
+                            />
+                        ) : showCameraPermission ? (
+                            <View style={styles.cameraPermission}>
+                                <Text style={styles.cameraPermissionText}>표지판을 찍으려면 카메라 권한이 필요해요.</Text>
+                                <Pressable
+                                    style={({ pressed }) => [styles.cameraPermissionButton, pressed && styles.pressed]}
+                                    onPress={allowCamera}
+                                    accessibilityRole="button"
+                                    accessibilityLabel="카메라 허용"
+                                >
+                                    <Text style={styles.cameraPermissionButtonText}>카메라 허용</Text>
+                                </Pressable>
+                            </View>
                         ) : (
-                            <Ionicons name={stage === 'route' ? 'map-outline' : 'scan-outline'} size={54} color="rgba(92,63,120,0.3)" />
+                            <Ionicons name="scan-outline" size={54} color="rgba(92,63,120,0.3)" />
                         )}
                         <Corner position="topLeft" />
                         <Corner position="topRight" />
@@ -664,9 +738,9 @@ function MockDirectionScreen() {
 
             {/* 헤더 */}
             <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
-                <Pressable style={styles.headerButton} onPress={goBack} accessibilityLabel="닫기">
+                <MotionPressable style={styles.headerButton} onPress={goBack} accessibilityLabel="닫기">
                     <Ionicons name="close" size={24} color={PURPLE} />
-                </Pressable>
+                </MotionPressable>
                 <Text style={styles.headerTitle}>표지판 확인</Text>
                 <View style={styles.headerButton} />
             </View>
@@ -773,8 +847,8 @@ function MockDirectionScreen() {
             {/* 예시 사진 선택 시트 */}
             {pickerOpen && (
                 <View style={styles.sheetLayer}>
-                    <Pressable style={styles.dim} onPress={() => setPickerOpen(false)} accessibilityLabel="닫기" />
-                    <View style={[styles.sheet, { paddingBottom: insets.bottom + 18 }]}>
+                    <MotionPressable feedback={false} style={styles.dim} onPress={() => setPickerOpen(false)} accessibilityLabel="닫기" />
+                    <EnterView distance={16} style={[styles.sheet, { paddingBottom: insets.bottom + 18 }]}>
                         <View style={styles.sheetHandle} />
                         <View style={styles.row}>
                             <Text style={styles.panelTitle}>예시 사진 선택</Text>
@@ -788,7 +862,7 @@ function MockDirectionScreen() {
                         </Text>
                         <View style={styles.sampleGrid}>
                             {samples.map(sample => (
-                                <Pressable
+                                <MotionPressable
                                     key={sample.id}
                                     style={({ pressed }) => [styles.sampleCard, pressed && styles.pressed]}
                                     onPress={() => pickSample(sample)}
@@ -800,10 +874,10 @@ function MockDirectionScreen() {
                                     </View>
                                     <Text style={styles.sampleTitle}>{sample.title}</Text>
                                     <Text style={styles.sampleCaption}>{sample.caption}</Text>
-                                </Pressable>
+                                </MotionPressable>
                             ))}
                         </View>
-                    </View>
+                    </EnterView>
                 </View>
             )}
         </View>
@@ -922,7 +996,7 @@ function ActionButton({
     const fill = variant === 'fill';
     const color = PURPLE;
     return (
-        <Pressable
+        <MotionPressable
             accessibilityLabel={label}
             style={({ pressed }) => [
                 styles.action,
@@ -955,7 +1029,7 @@ function ActionButton({
                     <Text style={[styles.actionText, { color: fill ? WHITE : INK }, fluid && styles.actionTextFluid, compact && styles.compactActionText]}>{label}</Text>
                 </>
             )}
-        </Pressable>
+        </MotionPressable>
     );
 }
 
@@ -1153,6 +1227,7 @@ const styles = StyleSheet.create({
         position: 'absolute',
         width: 28,
         height: 28,
+        zIndex: 2,
         borderColor: PURPLE,
     },
 
@@ -1163,6 +1238,7 @@ const styles = StyleSheet.create({
 
     scanLine: {
         position: 'absolute',
+        zIndex: 2,
         left: 24,
         right: 24,
         height: 3,
@@ -1698,9 +1774,40 @@ const styles = StyleSheet.create({
     },
 
     serverGuide: {
+        zIndex: 2,
         padding: 8,
         borderRadius: 10,
         backgroundColor: 'rgba(255,255,255,0.9)',
+    },
+
+    cameraPermission: {
+        paddingHorizontal: 28,
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 12,
+    },
+
+    cameraPermissionText: {
+        color: INK,
+        fontSize: 14,
+        fontWeight: '600',
+        lineHeight: 20,
+        textAlign: 'center',
+    },
+
+    cameraPermissionButton: {
+        height: 40,
+        paddingHorizontal: 16,
+        borderRadius: 12,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: PURPLE,
+    },
+
+    cameraPermissionButtonText: {
+        color: WHITE,
+        fontSize: 14,
+        fontWeight: '700',
     },
 
     serverPanel: {

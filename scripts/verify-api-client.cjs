@@ -30,6 +30,7 @@ test('213 한국 날짜 기준 상대 시각: 오늘·내일·이후·다른 해
 const root = path.resolve(__dirname, '..');
 
 function createRuntime(env = {}, react = require('react')) {
+    react = { forwardRef: component => component, ...react };
     const cache = new Map();
     const timers = new Map();
     let timerId = 0;
@@ -52,7 +53,14 @@ function createRuntime(env = {}, react = require('react')) {
             addEventListener(_event, listener) { this.listeners.add(listener); return { remove: () => this.listeners.delete(listener) }; },
             change(state) { this.currentState = state; for (const listener of [...this.listeners]) listener(state); },
         },
-        StyleSheet: { create: value => value },
+        StyleSheet: {
+            create: value => value,
+            flatten(style) {
+                if (style == null || typeof style !== 'object') return {};
+                if (Array.isArray(style)) return Object.assign({}, ...style.filter(Boolean).map(item => this.flatten(item)));
+                return style;
+            },
+        },
         useWindowDimensions: () => ({ width: 390, height: 844, scale: 1, fontScale: 1 }),
         Platform: { OS: 'web', select: value => value.web },
         Keyboard: { dismiss() {} },
@@ -63,7 +71,7 @@ function createRuntime(env = {}, react = require('react')) {
         react,
         'react/jsx-runtime': require('react/jsx-runtime'),
         'react-native': native,
-        'expo-router': { router: { canDismiss: () => false, canGoBack: () => false, replace() {}, push() {} }, useLocalSearchParams: () => ({}) },
+        'expo-router': { router: { canDismiss: () => false, canGoBack: () => false, replace() {}, push() {} }, useLocalSearchParams: () => ({}), useIsFocused: () => true },
         'expo-status-bar': { StatusBar: 'StatusBar' },
         'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
         '@expo/vector-icons/Ionicons': 'Ionicons',
@@ -77,7 +85,37 @@ function createRuntime(env = {}, react = require('react')) {
         },
         'expo-image-picker': { requestCameraPermissionsAsync: async () => ({ granted: false }) },
         'expo-audio': { createAudioPlayer: () => ({ play() {}, release() {}, volume: 1 }), setAudioModeAsync: async () => {} },
+        'expo-camera': (() => {
+            const CameraView = function CameraView() { return 'CameraView'; };
+            CameraView.isAvailableAsync = async () => false;
+            return {
+                CameraView,
+                useCameraPermissions: () => [{ granted: false, canAskAgain: true, status: 'undetermined' }, async () => ({ granted: false, canAskAgain: true, status: 'denied' })],
+            };
+        })(),
         'expo-file-system': { Paths: { cache: { uri: 'file:///cache/' } }, File: class { constructor(uri) { this.uri = uri; } bytes() { return new Uint8Array(0); } } },
+        'react-native-reanimated': (() => {
+            const chain = () => {
+                const api = {};
+                const self = () => api;
+                for (const name of ['duration', 'delay', 'easing', 'withInitialValues', 'withCallback', 'springify']) api[name] = self;
+                return api;
+            };
+            class Keyframe { duration() { return this; } withCallback() { return this; } }
+            return {
+                __esModule: true,
+                default: { View: 'View', createAnimatedComponent: component => component },
+                useReducedMotion: () => false,
+                useSharedValue: value => ({ value }),
+                useAnimatedStyle: fn => fn(),
+                withSpring: value => value,
+                Easing: { ease: value => value, out: value => value, in: value => value, inOut: value => value, linear: value => value, cubic: value => value, bezier: () => value => value },
+                Keyframe,
+                FadeInDown: chain(),
+                FadeIn: chain(),
+                LinearTransition: chain(),
+            };
+        })(),
         // #187 공용 글자 컴포넌트는 화면 검사에서 react-native 의 Text·TextInput 과 같은 가짜 요소로 연결해요.
         '@/components/app-text': { Text: 'Text', TextInput: 'TextInput' },
     };
@@ -220,7 +258,9 @@ test('126 web map state validation and bbox conversion preserve native marker se
     f.events.get('tilesloaded')(); assert.equal(ready, 1);
     f.events.get('idle')(); assert.equal(regions.length, 2);
     const count = f.centers.length;
-    controller.update({ ...f.state, markers: [] }); assert.equal(f.centers.length, count); assert.ok(f.overlays.slice(0, 3).every(o => o.detached));
+    controller.update({ ...f.state, markers: [] }); assert.equal(f.centers.length, count);
+    assert.equal(f.overlays[0].detached, true); assert.equal(f.overlays[1].detached, true);
+    assert.notEqual(f.overlays[2].detached, true, '내 위치는 마커만 바뀌어도 다시 만들지 않아요');
     controller.update({ ...f.state, centerRevision: 1 }); assert.equal(f.centers.length, count + 1);
     controller.update({ ...f.state, center: { latitude: 37.6, longitude: 127.1 } }); assert.equal(f.centers.at(-1).getLat(), 37.6);
     const callback = f.events.get('idle');
@@ -338,7 +378,20 @@ test('259 stationPress/mapPress 메시지는 ID를 엄격하게 검증하고 알
 function html259() {
     const html = createRuntime().load('src/components/map/map-html.ts').buildMapHtml('test');
     const listeners = {}; const events = {}; const overlays = []; const messages = []; let script; let map; let prevented = false;
-    const element = tag => ({ tagName: tag, style: {}, children: [], attributes: {}, appendChild(child) { this.children.push(child); }, setAttribute(key, value) { this.attributes[key] = value; } });
+    const clock = { now: 1_000_000 };
+    const element = tag => {
+        const handlers = new Map();
+        return {
+            tagName: tag, style: {}, children: [], attributes: {}, className: '',
+            appendChild(child) { this.children.push(child); child.parentElement = this; return child; },
+            setAttribute(key, value) { this.attributes[key] = value; },
+            get firstElementChild() { return this.children[0] ?? null; },
+            querySelector(selector) { return selector === 'img' ? this.children.find(child => child.tagName === 'img') ?? null : null; },
+            addEventListener(event, fn) { if (!handlers.has(event)) handlers.set(event, []); handlers.get(event).push(fn); },
+            removeEventListener(event, fn) { const list = handlers.get(event); if (!list) return; const index = list.indexOf(fn); if (index >= 0) list.splice(index, 1); },
+            emit(event, ev) { for (const fn of handlers.get(event) ?? []) fn(ev); },
+        };
+    };
     const doc = { addEventListener() {}, getElementById: () => ({}), createElement: element, head: { appendChild: value => { script = value; } } };
     class LatLng { constructor(lat, lng) { this.lat = lat; this.lng = lng; } getLat() { return this.lat; } getLng() { return this.lng; } }
     const sdk = {
@@ -347,27 +400,29 @@ function html259() {
         CustomOverlay: class { constructor(options) { this.options = options; overlays.push(this); } setMap(value) { this.detached = value === null; } },
         event: { addListener: (_map, name, fn) => { events[name] = fn; }, preventMap: () => { prevented = true; } },
     };
-    vm.runInNewContext(html.split('<script>')[1].split('</script>')[0], { window: { ReactNativeWebView: { postMessage: value => messages.push(JSON.parse(value)) }, addEventListener: (name, fn) => { listeners[name] = fn; } }, document: doc, kakao: { maps: sdk } });
+    vm.runInNewContext(html.split('<script>')[1].split('</script>')[0], { Date: { now: () => clock.now }, window: { ReactNativeWebView: { postMessage: value => messages.push(JSON.parse(value)) }, addEventListener: (name, fn) => { listeners[name] = fn; } }, document: doc, kakao: { maps: sdk } });
     script.onload();
     const point = { latitude: 37.5, longitude: 127 };
     const state = { type: 'state', center: point, myLocation: point, markers: [{ ...point, id: 1, isSupported: true }], revision: 0, stationSelection: true, selectedStationId: 1, selectedStationName: '시청역', selectedStationColor: '#00A84D' };
-    return { html, sdk, doc, overlays, messages, state, events, map: () => map,
+    return { html, sdk, doc, overlays, messages, state, events, map: () => map, tick: ms => { clock.now += ms; },
         send: value => listeners.message({ data: JSON.stringify(value) }),
-        active: className => overlays.filter(overlay => !overlay.detached && overlay.options.content.className === className),
+        active: className => overlays.filter(overlay => !overlay.detached && (overlay.options.content.className || '').split(/\s+/).includes(className)),
         clickMap() { if (!prevented) events.click(); prevented = false; },
     };
 }
 
-test('259 WebView 역 점은 44px 터치 영역과 14px 모양을 유지하고 점 탭과 빈 지도 탭을 분리해요', () => {
+test('259 WebView 역 점은 48px 터치 영역과 14px 모양을 유지하고 점 탭과 빈 지도 탭을 분리해요', () => {
     const h = html259(); h.send(h.state); h.messages.length = 0;
-    assert.match(h.html, /\.station-hit\{width:44px;height:44px;[^}]*pointer-events:auto/);
+    assert.match(h.html, /\.station-hit\{width:48px;height:48px;[^}]*pointer-events:auto/);
+    assert.match(h.html, /-webkit-tap-highlight-color:rgba\(0,0,0,0\)/);
     assert.match(h.html, /\.dot\{box-sizing:border-box;width:14px;height:14px/);
     const hit = h.active('station-hit')[0].options.content;
     assert.equal(h.active('station-hit')[0].options.yAnchor, 0.5);
     assert.equal(hit.children[0].className, 'dot'); assert.equal(hit.children[0].style.borderColor, '#5C3F78');
-    let stopped = 0; hit.onclick({ stopPropagation: () => stopped++ }); h.clickMap();
+    let stopped = 0; hit.emit('click', { stopPropagation: () => stopped++ }); h.clickMap();
     assert.equal(stopped, 1); assert.deepEqual(h.messages, [{ type: 'stationPress', id: 1 }]);
-    h.clickMap(); assert.deepEqual(h.messages.at(-1), { type: 'mapPress' });
+    h.clickMap(); assert.deepEqual(h.messages.at(-1), { type: 'stationPress', id: 1 }, '같은 제스처의 지도 클릭은 선택을 지우지 않아요');
+    h.tick(350); h.clickMap(); assert.deepEqual(h.messages.at(-1), { type: 'mapPress' });
 });
 
 test('259 WebView 모형은 최대 두 개이고 노선 색·안전한 이름표·발 기준 anchor·축소 숨김을 지켜요', () => {
@@ -376,6 +431,8 @@ test('259 WebView 모형은 최대 두 개이고 노선 색·안전한 이름표
     assert.equal(h.active('station-hit').length, 500); assert.equal(h.active('map-model').length, 2);
     const train = h.active('map-model').find(model => model.options.zIndex === 3);
     const passenger = h.active('map-model').find(model => model.options.zIndex === 2);
+    assert.ok((train.options.content.className || '').split(/\s+/).includes('map-model-enter'), '처음 선택한 열차는 등장 모션 클래스를 져요');
+    assert.equal((passenger.options.content.className || '').includes('map-model-enter'), false);
     assert.equal(train.options.yAnchor, 1); assert.equal(passenger.options.yAnchor, 1);
     assert.equal(train.options.content.children[0].textContent, label); assert.equal(passenger.options.content.children[0].textContent, '나');
     const svg = model => decodeURIComponent(model.options.content.children[1].src.split(',')[1]);
@@ -405,20 +462,23 @@ test('259 지도 SVG는 앱 TrainBlock·Passenger(me)의 좌표와 색까지 같
     assert.equal(normalize(models.passengerModelSvg()), normalize(decodeURIComponent(image.props.source.uri.split(',')[1]))); r.unmount();
 });
 
-test('259 웹 지도도 14px 점·44px 터치 영역·모형 두 개·노선 색·레벨 8 숨김을 유지해요', () => {
+test('259 웹 지도도 14px 점·48px 터치 영역·모형 두 개·노선 색·레벨 8 숨김을 유지해요', async () => {
     const r = createRuntime(); const { createWebMap, validMapState } = r.load('src/components/map/map-web.ts');
     const f = webMap126Fixture(); const h = html259(); f.container.ownerDocument = h.doc;
     const pressed = []; let cleared = 0; let prevented = false;
     f.sdk.event.preventMap = () => { prevented = true; };
     const state = { ...f.state, stationSelection: true, selectedStationId: 1, selectedStationName: '시청역', selectedStationColor: '#00A84D' };
     const controller = createWebMap(f.container, f.sdk, state, { onRegionChange() {}, onReady() {}, onError() { assert.fail(); }, onStationPress: id => pressed.push(id), onMapPress: () => cleared++ });
-    const active = name => f.overlays.filter(overlay => !overlay.detached && overlay.options.content.className === name);
+    const active = name => f.overlays.filter(overlay => !overlay.detached && (overlay.options.content.className || '').split(/\s+/).includes(name));
     const hit = active('station-hit')[0]; assert.equal(hit.options.yAnchor, 0.5);
-    assert.match(hit.options.content.style.cssText, /width:44px;height:44px/);
+    assert.match(hit.options.content.style.cssText, /width:48px;height:48px/);
+    assert.match(hit.options.content.style.cssText, /-webkit-tap-highlight-color:rgba\(0,0,0,0\)/);
     assert.match(hit.options.content.children[0].style.cssText, /width:14px;height:14px;border:3px solid #5C3F78/);
-    hit.options.content.onclick({ stopPropagation() {} });
-    if (!prevented) f.events.get('click')(); prevented = false;
-    assert.deepEqual(pressed, [1]); assert.equal(cleared, 0); f.events.get('click')(); assert.equal(cleared, 1);
+    hit.options.content.emit('click', { stopPropagation() {} });
+    if (!prevented) f.events.get('click')();
+    assert.deepEqual(pressed, [1]); assert.equal(cleared, 0, '같은 제스처의 지도 클릭은 선택을 지우지 않아요');
+    await new Promise(resolve => setTimeout(resolve, 400));
+    f.events.get('click')(); assert.equal(cleared, 1);
     assert.equal(active('map-model').length, 2); assert.ok(active('map-model').every(model => model.options.yAnchor === 1));
     controller.update({ ...state, selectedStationColor: '#EF7C1C' });
     const train = active('map-model').find(model => model.options.zIndex === 3);
@@ -427,7 +487,7 @@ test('259 웹 지도도 14px 점·44px 터치 영역·모형 두 개·노선 색
     for (const change of [{ selectedStationColor: 'red' }, { selectedStationId: '1' }, { selectedStationName: {} }, { stationSelection: 'true' }]) assert.equal(validMapState({ ...state, ...change }), false);
     f.map().level = 8; f.events.get('idle')(); assert.equal(active('map-model').length, 1);
     controller.dispose(); assert.ok(f.overlays.every(overlay => overlay.detached));
-    hit.options.content.onclick({ stopPropagation() {} }); assert.deepEqual(pressed, [1]);
+    hit.options.content.emit('click', { stopPropagation() {} }); assert.deepEqual(pressed, [1]);
 });
 
 test('126 WebView 안에서도 잘못된 JSON·타입은 무시하고 지원 여부를 다른 색으로 표시', () => {
@@ -1351,6 +1411,7 @@ function createScreenRuntime(env = {}, screenPath = 'src/app/station-search.tsx'
                 });
             }
         },
+        forwardRef: component => component,
     };
     const runtime = createRuntime(env, react);
     setup(runtime);
@@ -1369,10 +1430,22 @@ function createScreenRuntime(env = {}, screenPath = 'src/app/station-search.tsx'
     };
 }
 
+/** 모션 래퍼는 눌러지는 대상·레이아웃 역할이 그대로라서 검사에서는 안쪽 요소처럼 봐요. */
+function motionTypeName(type) {
+    return type?.displayName || type?.name || type?.render?.name || type?.render?.displayName || '';
+}
+function asTestNode(node) {
+    const name = motionTypeName(node?.type);
+    if (name === 'MotionPressable' || name === 'MotionPressableActive') return { ...node, type: 'Pressable' };
+    if (name === 'MotionView' || name === 'EnterView') return { ...node, type: 'View' };
+    return node;
+}
+
 function findElement(node, predicate) {
     if (!node || typeof node !== 'object') return null;
     if (Array.isArray(node)) return node.map(child => findElement(child, predicate)).find(Boolean) ?? null;
-    if (predicate(node)) return node;
+    const viewed = asTestNode(node);
+    if (predicate(viewed)) return viewed;
     return findElement(node.props?.children, predicate);
 }
 
@@ -5025,7 +5098,7 @@ test('277 결과 헤더는 조건 바꾸기 없이 좌우 44px로 제목 정렬�
         const header = findElement(view, node => node.type === 'View' && Array.isArray(node.props.children)
             && node.props.children.some(child => child?.type === 'Text' && textOf(child) === '추천 중간역'));
         assert.ok(header);
-        const [back, title, placeholder] = header.props.children.filter(Boolean);
+        const [back, title, placeholder] = header.props.children.filter(Boolean).map(asTestNode);
         assert.equal(back.type, 'Pressable'); assert.equal(textOf(title), '추천 중간역'); assert.equal(placeholder.type, 'View');
         assert.equal(back.props.style.width, 44); assert.equal(placeholder.props.style.width, 44); assert.equal(placeholder.props.onPress, undefined);
         r.unmount();
@@ -6671,7 +6744,8 @@ function deep125(node) {
 function findAll125(node, predicate, found = []) {
     if (Array.isArray(node)) { node.forEach(child => findAll125(child, predicate, found)); return found; }
     if (!node || typeof node !== 'object') return found;
-    if (predicate(node)) found.push(node);
+    const viewed = asTestNode(node);
+    if (predicate(viewed)) found.push(viewed);
     findAll125(node.props?.children, predicate, found);
     return found;
 }
@@ -6985,7 +7059,7 @@ test('125 mock 모드 화면은 #265 인식 체크 기준의 단계별 트리·�
         .map(([key, value]) => [key, crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex')]));
     if (process.env.UPDATE_FIXTURES === '1') {
         fs.writeFileSync(MOCK_FIXTURE125, JSON.stringify({
-            note: '#265 인식 3개 항목 체크·X와 가야 할 방향, 재촬영 선택 취소 시 기존 사진 유지를 반영했어요. serialize125 로 만들고 UPDATE_FIXTURES=1 로 갱신해요.',
+            note: '#295 공용 모션 래퍼, #296 네모 안 카메라·촬영 버튼 배치와 #265 인식 체크를 반영했어요. serialize125 로 만들고 UPDATE_FIXTURES=1 로 갱신해요.',
             snapshots: actual,
         }, null, 1) + '\n');
         return;
@@ -7599,7 +7673,8 @@ test('129 웹 지도: 선과 색 마커, 갱신 때 이전 것 지우기, 범위
     assert.match(g.overlays[1].options.content.style.cssText, /border:3px solid #B9B5C0/);
     assert.equal(fits.length, 1); assert.equal(fits[0].bounds.sw.getLat(), bounds.minLat); assert.equal(fits[0].bounds.ne.getLng(), bounds.maxLng);
     controller.update({ ...state, lines: [line129(5, '#e5484d')] });
-    assert.ok(polylines.slice(0, 2).every(p => p.detached)); assert.equal(polylines.length, 3); assert.ok(g.overlays.slice(0, 2).every(o => o.detached));
+    assert.ok(polylines.slice(0, 2).every(p => p.detached)); assert.equal(polylines.length, 3);
+    assert.ok(g.overlays.slice(0, 2).every(o => o.detached !== true), '선만 바뀌면 마커는 다시 만들지 않아요');
     assert.equal(fits.length, 1);
     controller.update({ ...state, lines: [line129(5, 'bad')] }); assert.equal(polylines.length, 3); assert.equal(polylines[2].detached, undefined);
     controller.update({ ...state, fitRevision: 2 }); assert.equal(fits.length, 2);
@@ -7698,7 +7773,8 @@ function shallow129(node) {
 }
 /** #129 이전(dev e970115) route-guide.tsx 의 mock 모드 트리 sha256 이에요. #187 fontWeight 900→800 반영, #196 경로 안내 시안 반영 */
 // #213: 상대 시각·요약 3칸·혼잡도 행 재배치에 맞춰 화면 트리 해시 갱신.
-const MOCK_GUIDE_SHA129 = '9bd597db6a617859630319df55ad59c3ba1b0bf46d2fe960c053ab1e4349e2e8';
+// #295: 버튼·카드에 MotionPressable 등 공용 모션 래퍼를 적용한 트리 해시예요.
+const MOCK_GUIDE_SHA129 = '003726197be14247838b35708f6752143e5668a41476b5d78a85624fb86b29db';
 test('129 mock 모드 경로 화면 트리는 #129 이전과 같아요', () => {
     const r = guide129({ mock: true });
     const sha = require('node:crypto').createHash('sha256').update(JSON.stringify(shallow129(r.render()))).digest('hex');
@@ -11089,7 +11165,8 @@ test('233 mock·서버 응답 경로 1개·복수 모두 표시하고 독립 토
 function findElements(node, predicate) {
     if (node == null || typeof node !== 'object') return [];
     if (Array.isArray(node)) return node.flatMap(item => findElements(item, predicate));
-    return [...(predicate(node) ? [node] : []), ...findElements(node.props?.children, predicate)];
+    const viewed = asTestNode(node);
+    return [...(predicate(viewed) ? [viewed] : []), ...findElements(node.props?.children, predicate)];
 }
 
 function routeData286() {
@@ -11449,7 +11526,8 @@ test('261 웹 경로 마커는 원래 좌표에서 전용 아이콘을 쓰고 �
     assert.match(f.overlays[5].options.content.style.cssText, /background-color:#2879ef/);
     const centerCount = f.centers.length;
     controller.update({ ...state, markers: [] });
-    assert.ok(f.overlays.slice(0, 6).every(o => o.detached));
+    assert.ok(f.overlays.slice(0, 5).every(o => o.detached), '경로·역 마커는 목록이 바뀌면 지워요');
+    assert.notEqual(f.overlays[5].detached, true, '내 위치는 마커만 바뀌어도 다시 만들지 않아요');
     assert.equal(f.centers.length, centerCount, '마커 갱신으로 사용자가 이동한 중심을 되돌리지 않아요');
     controller.dispose(); assert.ok(f.overlays.every(o => o.detached));
 });
@@ -11639,8 +11717,8 @@ test('261 홈 역 터치·3D 모형과 경로 아이콘을 전환해도 이전 �
     const controller = r.load('src/components/map/map-web.ts').createWebMap(f.container, f.sdk, home,
         { onRegionChange() {}, onReady() {}, onError() { assert.fail(); }, onStationPress: id => pressed.push(id), onMapPress: () => cleared++ });
     const active = () => f.overlays.filter(item => !item.detached).map(item => item.options.content);
-    assert.equal(active().filter(el => el.className === 'map-model').length, 2);
-    active().find(el => el.className === 'station-hit').onclick({ stopPropagation() {} }); assert.deepEqual(pressed, [1]);
+    assert.equal(active().filter(el => (el.className || '').split(/\s+/).includes('map-model')).length, 2);
+    active().find(el => el.className === 'station-hit').emit('click', { stopPropagation() {} }); assert.deepEqual(pressed, [1]);
     const markers = ['origin', 'transfer', 'destination'].map((kind, id) => ({ ...h.state.center, id, kind, isSupported: true }));
     const route = { ...home, stationSelection: false, selectedStationId: null, markers, myLocation: null };
     controller.update(route);
@@ -11653,7 +11731,7 @@ test('261 홈 역 터치·3D 모형과 경로 아이콘을 전환해도 이전 �
     for (let i = 0; i < 3; i++) assert.equal(native[i].options.content.src, active()[i].src);
     assert.equal(h.active('map-model').length, 0); assert.equal(h.active('station-hit').length, 0);
     controller.update(home);
-    assert.equal(active().filter(el => el.className === 'map-model').length, 2);
+    assert.equal(active().filter(el => (el.className || '').split(/\s+/).includes('map-model')).length, 2);
     assert.equal(active().filter(el => el.className === 'station-hit').length, 2);
     controller.dispose(); assert.ok(f.overlays.every(item => item.detached));
 });

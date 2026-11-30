@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { FlatList, Platform, StyleSheet, View } from 'react-native';
 import type { AccessibilityActionEvent, LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import { MotionPressable } from '@/components/motion/motion-pressable';
 import { Text } from '@/components/app-text';
 import { dateRange, dayLabel, fromTwelveHour, shiftDayTime, shiftWheelValue, toTwelveHour } from '@/components/time-wheel/labels';
 
@@ -156,9 +157,9 @@ function WheelColumn({ items, index, flex, alignLeft, cyclic, animate, label, va
                 onScrollEndDrag={onEnd}
                 onLayout={onLayout}
                 renderItem={({ item, index: i }) => (
-                    <Pressable style={[styles.item, alignLeft && styles.itemLeft]} onPress={() => scrollTo(i)} importantForAccessibility="no">
+                    <MotionPressable style={[styles.item, alignLeft && styles.itemLeft]} onPress={() => scrollTo(i)} importantForAccessibility="no">
                         <Text style={[styles.text, valueAt(i) === index && styles.textSelected, alignLeft ? styles.textLeft : styles.textCenter]} numberOfLines={1}>{item}</Text>
-                    </Pressable>
+                    </MotionPressable>
                 )}
             />
         </View>

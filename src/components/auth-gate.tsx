@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Redirect, usePathname } from 'expo-router';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
+import { MotionPressable } from '@/components/motion/motion-pressable';
 import { Text } from '@/components/app-text';
 import { useMock } from '@/services/api/config';
 import { refreshSession } from '@/services/auth';
@@ -32,8 +33,8 @@ export default function AuthGate({ children }: { children: ReactNode }) {
     useEffect(() => { if (!useMock() && !started) { started = true; void restore(); } }, []);
     if (useMock()) return children;
     if (status === 'restoring') return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 }}>
-        {failure ? <><Text>{failure}</Text><Pressable onPress={() => void restore()}><Text>다시 시도해요</Text></Pressable>
-            <Pressable onPress={signOut}><Text>카카오로 다시 로그인해요</Text></Pressable></> : <ActivityIndicator accessibilityLabel="로그인을 복원하고 있어요" />}
+        {failure ? <><Text>{failure}</Text><MotionPressable onPress={() => void restore()}><Text>다시 시도해요</Text></MotionPressable>
+            <MotionPressable onPress={signOut}><Text>카카오로 다시 로그인해요</Text></MotionPressable></> : <ActivityIndicator accessibilityLabel="로그인을 복원하고 있어요" />}
     </View>;
     // 로그인 전에도 시작 화면(/)·온보딩·권한 안내·로그인은 열려요(#130). 그 밖은 로그인으로 보내요.
     const publicRoute = isPublicRoute(pathname);
