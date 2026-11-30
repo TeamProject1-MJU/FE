@@ -15,7 +15,6 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { openStationPicker, type Station } from '@/app/station-search';
 import { MOCK_STATIONS } from '@/mocks/stations';
-import { playSound } from '@/components/sound/play-sound';
 import RouteCard from '@/components/route/RouteCard';
 import RouteTimeSelector from '@/components/route/RouteTimeSelector';
 import RouteTimeNotice from '@/components/route/RouteTimeNotice';
@@ -191,7 +190,6 @@ export default function RouteSearchScreen() {
             // 새 검색 결과는 모두 접힌 상태로 시작해요.
             setExpandedIds(new Set());
             setSearch({ status: 'success', data, searchTime: usedTime, timeBasis });
-            playSound('done');
         } catch (error) {
             if (id !== requestId.current) return;
             if (error instanceof ApiError && (error.code.startsWith('TOKEN_') || isAuthError(error))) {
