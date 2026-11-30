@@ -1,7 +1,8 @@
 import Passenger from '@/components/passenger';
 import { useEffect, useRef, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, Platform, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { MotionPressable } from '@/components/motion/motion-pressable';
 import { Text, TextInput } from '@/components/app-text';
 import * as Clipboard from 'expo-clipboard';
 import { StatusBar } from 'expo-status-bar';
@@ -114,9 +115,9 @@ export default function NewRoomScreen() {
         <View style={styles.root}>
             <StatusBar style="dark" />
             <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
-                <Pressable onPress={goBack} style={styles.backButton} accessibilityLabel="뒤로 가기">
+                <MotionPressable onPress={goBack} style={styles.backButton} accessibilityLabel="뒤로 가기">
                     <Ionicons name="chevron-back" size={25} color={NAVY} />
-                </Pressable>
+                </MotionPressable>
                 <Text style={styles.headerText}>새 약속방</Text>
                 <View style={styles.backButton} />
             </View>
@@ -145,24 +146,24 @@ export default function NewRoomScreen() {
                     <Text style={styles.label}>
                         약속 날짜 <Text style={styles.optional}>(선택)</Text>
                     </Text>
-                    <Pressable style={styles.selectBox} onPress={() => setCalendarOpen(true)}>
+                    <MotionPressable style={styles.selectBox} onPress={() => setCalendarOpen(true)}>
                         <Ionicons name="calendar-outline" size={21} color={MINT_DEEP} />
                         <Text style={[styles.selectText, !date && styles.placeholder]}>{date ? formatAppointmentDateLabel(date) : '달력에서 날짜 선택'}</Text>
                         <Ionicons name="chevron-down" size={17} color={SECONDARY} />
-                    </Pressable>
+                    </MotionPressable>
                     <Text style={styles.label}>
                         약속 시간 <Text style={styles.optional}>(선택)</Text>
                     </Text>
-                    <Pressable style={styles.selectBox} onPress={() => setTimeOpen(true)}>
+                    <MotionPressable style={styles.selectBox} onPress={() => setTimeOpen(true)}>
                         <Ionicons name="time-outline" size={21} color={MINT_DEEP} />
                         <Text style={[styles.selectText, !time && styles.placeholder]}>{time ? formatAppointmentTimeLabel(time) : '스크롤하여 시간 선택'}</Text>
                         <Ionicons name="chevron-down" size={17} color={SECONDARY} />
-                    </Pressable>
+                    </MotionPressable>
                     {date || time ? (
-                        <Pressable onPress={clearAppointment} style={styles.clearLink} accessibilityRole="button">
+                        <MotionPressable onPress={clearAppointment} style={styles.clearLink} accessibilityRole="button">
                             <Ionicons name="close-circle" size={15} color={MINT_DEEP} />
                             <Text style={styles.clearText}>약속 시각 지우기</Text>
-                        </Pressable>
+                        </MotionPressable>
                     ) : (
                         <Text style={styles.hint}>약속 시각은 나중에 방장이 정해도 돼요.</Text>
                     )}
@@ -177,7 +178,7 @@ export default function NewRoomScreen() {
                     {outcomeUnknown && (
                         <View style={styles.unknownBox} accessibilityRole="alert">
                             <Text style={styles.unknownText}>{ROOM_CREATE_UNKNOWN_NOTICE}</Text>
-                            <Pressable
+                            <MotionPressable
                                 style={({ pressed }) => [styles.unknownButton, pressed && styles.pressed]}
                                 // 목록 화면은 들어올 때마다 서버 목록을 다시 조회해요.
                                 onPress={() => router.dismissTo('/rooms')}
@@ -185,18 +186,18 @@ export default function NewRoomScreen() {
                                 accessibilityRole="button"
                             >
                                 <Text style={styles.unknownButtonText}>방 목록 확인</Text>
-                            </Pressable>
+                            </MotionPressable>
                         </View>
                     )}
 
-                    <Pressable
+                    <MotionPressable
                         style={({ pressed }) => [styles.primaryButton, saving && styles.disabled, pressed && styles.pressed]}
                         onPress={submit}
                         disabled={saving}
                         accessibilityRole="button"
                     >
                         {saving ? <ActivityIndicator color={WHITE} /> : <Text style={styles.primaryText}>{outcomeUnknown ? '그래도 새로 만들기' : '약속방 만들기'}</Text>}
-                    </Pressable>
+                    </MotionPressable>
                 </View>
             </ScrollView>
 
@@ -282,7 +283,7 @@ function CreatedView({
                     </View>
                 </View>
                 <Text style={styles.codeLabel}>초대 코드</Text>
-                <Pressable
+                <MotionPressable
                     style={({ pressed }) => [styles.codeBox, pressed && styles.pressed]}
                     onPress={copy}
                     accessibilityRole="button"
@@ -291,26 +292,26 @@ function CreatedView({
                     {room.roomCode.split('').map((character, index) => (
                         <View key={index} style={styles.codeCell}><Text style={styles.codeText}>{character}</Text></View>
                     ))}
-                </Pressable>
-                <Pressable style={({ pressed }) => [styles.copyChip, pressed && styles.pressed]} onPress={copy} accessibilityRole="button">
+                </MotionPressable>
+                <MotionPressable style={({ pressed }) => [styles.copyChip, pressed && styles.pressed]} onPress={copy} accessibilityRole="button">
                     <Ionicons name={copied ? 'checkmark' : 'copy-outline'} size={14} color={MINT_DEEP} />
                     <Text style={styles.copyText}>{copied ? '복사됨' : '복사'}</Text>
-                </Pressable>
+                </MotionPressable>
                 <Text style={styles.codeHint}>초대 코드는 방장에게만 보여요. 최대 4명까지 들어올 수 있어요.</Text>
 
             </View>
             <View style={styles.doneActions}>
-                <Pressable style={({ pressed }) => [styles.shareButton, pressed && styles.pressed]} onPress={share}>
+                <MotionPressable style={({ pressed }) => [styles.shareButton, pressed && styles.pressed]} onPress={share}>
                     <Ionicons name="share-outline" size={18} color={MINT_DEEP} />
                     <Text style={styles.shareText}>친구에게 공유</Text>
-                </Pressable>
-                <Pressable
+                </MotionPressable>
+                <MotionPressable
                     style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}
                     onPress={enter}
                     accessibilityRole="button"
                 >
                     <Text style={styles.primaryText}>약속방으로 들어가기</Text>
-                </Pressable>
+                </MotionPressable>
             </View>
         </View>
     );

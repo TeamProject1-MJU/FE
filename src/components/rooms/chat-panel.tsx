@@ -6,12 +6,14 @@ import {
     ActivityIndicator,
     Keyboard,
     Platform,
-    Pressable,
     ScrollView,
     StyleSheet,
     View,
     useWindowDimensions,
 } from 'react-native';
+import { EnterView } from '@/components/motion/enter-view';
+import { MotionPressable } from '@/components/motion/motion-pressable';
+import { useFreshEnter } from '@/hooks/use-fresh-enter';
 import { Text, TextInput } from '@/components/app-text';
 
 import type { useRoomChat } from '@/hooks/use-room-chat';
@@ -162,6 +164,10 @@ export default function RoomChatPanel({
         members,
         myUserId,
     ]);
+    const freshMessages = useFreshEnter(
+        rows.map(row => row.id),
+        controller.status === 'ready',
+    );
 
     // 새 메시지뿐 아니라 답변 상태·키보드로 목록 높이가 달라진 뒤에도 최종 배치를 따라가요.
     const scheduleLatest = useCallback(() => {
@@ -381,14 +387,14 @@ export default function RoomChatPanel({
                 </View>
 
                 {rows.length === 0 && (
-                    <View style={styles.empty}>
+                    <EnterView style={styles.empty}>
                         <Text style={styles.emptyTitle}>
                             대화를 시작해 봐요
                         </Text>
                         <Text style={styles.body}>
                             @링크로를 불러 이동과 약속에 관해 질문해요.
                         </Text>
-                    </View>
+                    </EnterView>
                 )}
 
                 {rows.map((message, index) => {
@@ -407,7 +413,7 @@ export default function RoomChatPanel({
                         );
 
                     return (
-                        <View key={message.id}>
+                        <EnterView key={message.id} active={freshMessages.has(message.id)} distance={8}>
                             {showDay && (
                                 <Text style={styles.day}>{day}</Text>
                             )}
@@ -463,7 +469,7 @@ export default function RoomChatPanel({
                                                     : message.content}
                                             </Text>
                                             {message.kind === 'ai' && message.meta?.type === 'RECOMMENDATION' && (
-                                                <Pressable
+                                                <MotionPressable
                                                     style={styles.recommendationButton}
                                                     accessibilityRole="button"
                                                     accessibilityLabel="상세보기"
@@ -472,7 +478,7 @@ export default function RoomChatPanel({
                                                     <Ionicons name="train-outline" size={16} color={MINT} />
                                                     <Text style={styles.recommendationButtonText}>상세보기</Text>
                                                     <Ionicons name="chevron-forward" size={16} color={MINT} />
-                                                </Pressable>
+                                                </MotionPressable>
                                             )}
                                         </View>
 
@@ -519,11 +525,12 @@ export default function RoomChatPanel({
                                     </View>
                                 </View>
                             )}
-                        </View>
+                        </EnterView>
                     );
                 })}
             {controller.aiPending > 0 && (
-                <View
+                <EnterView
+                    distance={6}
                     style={styles.aiStatus}
                     accessibilityLiveRegion="polite"
                 >
@@ -534,17 +541,17 @@ export default function RoomChatPanel({
                     <Text style={styles.aiText}>
                         {isMockMode() ? '@링크로가 답변을 작성하고 있어요…' : '링크로가 답변 중...'}
                     </Text>
-                </View>
+                </EnterView>
             )}
             </ScrollView>
             {newMessages && (
-                <Pressable style={styles.newMessagePill} onPress={jumpToLatest} accessibilityRole="button"
+                <MotionPressable enter={{ distance: 8 }} style={styles.newMessagePill} onPress={jumpToLatest} accessibilityRole="button"
                     accessibilityLabel="새 메시지, 아래로 이동" accessibilityLiveRegion="polite">
                     <View style={styles.aiAvatar}><Text style={styles.aiAvatarText}>LR</Text></View>
                     <Text style={styles.newMessageTitle}>새 메시지</Text>
                     <Text style={styles.newMessagePreview} numberOfLines={1}>{latestPreview}</Text>
                     <View style={styles.newMessageArrow}><Text style={styles.newMessageArrowText}>↓</Text></View>
-                </Pressable>
+                </MotionPressable>
             )}
             </View>
 
@@ -554,11 +561,11 @@ export default function RoomChatPanel({
                 </Text>
 
                 <View style={styles.inputRow}>
-                    <Pressable onPress={addMention} disabled={controller.blocked} accessibilityRole="button"
+                    <MotionPressable onPress={addMention} disabled={controller.blocked} accessibilityRole="button"
                         accessibilityLabel="링크로 부르기" accessibilityState={{ selected: mentioned, disabled: controller.blocked }}
                         style={[styles.mentionButton, mentioned && styles.mentionButtonOn]}>
                         <Text style={[styles.mentionText, mentioned && styles.mineText]}>@</Text>
-                    </Pressable>
+                    </MotionPressable>
                     <TextInput
                         ref={input}
                         style={[styles.input, inputFocused && styles.inputFocused, mentioned && styles.mentionInput]}
@@ -596,7 +603,7 @@ export default function RoomChatPanel({
                         }}
                         editable={!controller.blocked}
                     />
-                    <Pressable
+                    <MotionPressable
                         onPress={() => sendDraft()}
                         disabled={!controller.canSend}
                         accessibilityRole="button"
@@ -608,7 +615,7 @@ export default function RoomChatPanel({
                         ]}
                     >
                         <Text style={styles.sendButtonText}>전송</Text>
-                    </Pressable>
+                    </MotionPressable>
                 </View>
 
                 <Text
@@ -648,7 +655,7 @@ function Action({
     primary?: boolean;
 }) {
     return (
-        <Pressable
+        <MotionPressable
             onPress={onPress}
             disabled={disabled}
             accessibilityRole="button"
@@ -668,7 +675,7 @@ function Action({
             >
                 {label}
             </Text>
-        </Pressable>
+        </MotionPressable>
     );
 }
 

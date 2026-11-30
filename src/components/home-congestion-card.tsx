@@ -1,5 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { EnterView } from '@/components/motion/enter-view';
+import { MotionPressable } from '@/components/motion/motion-pressable';
 
 import { Text } from '@/components/app-text';
 import CongestionBlocks from '@/components/congestion-blocks';
@@ -22,26 +24,26 @@ type Props = {
 function SelectedStationCard({ state, station, line, onClose, onSelectLine, onRetry }: Props & { station: Station }) {
     const ready = state.kind === 'ready' ? state.data : null;
     const estimated = ready?.congestion.kind === 'ESTIMATED';
-    return <View style={styles.selectedCard}>
+    return <EnterView style={styles.selectedCard}>
         <View style={styles.selectedHeading}>
             <Text style={styles.caption}>선택한 역</Text>
-            <Pressable onPress={onClose} style={styles.close} accessibilityRole="button" accessibilityLabel="선택한 역 닫기">
+            <MotionPressable onPress={onClose} style={styles.close} accessibilityRole="button" accessibilityLabel="선택한 역 닫기">
                 <Ionicons name="close" size={20} color="#83808B" />
-            </Pressable>
+            </MotionPressable>
         </View>
         <View style={styles.selectedContent}>
             <View style={styles.icon}><TrainBlock size={44} color={line?.color ?? '#5C3F78'} /></View>
             <View style={styles.body}>
                 <View style={styles.stationRow}>
-                    <Text style={styles.stationName}>{formatStationName(station.name)}</Text>
+                    <Text style={styles.stationName} numberOfLines={1}>{formatStationName(station.name)}</Text>
                     <View style={styles.lineChoices}>
                         {station.lines.map(item => {
                             const selected = item.lineId === line?.lineId;
-                            return <Pressable key={item.lineId} style={styles.lineChoice} disabled={!station.isSupported} onPress={station.isSupported ? () => onSelectLine?.(item.lineId) : undefined} accessibilityRole="button" accessibilityLabel={`${item.lineName} 혼잡도 보기`} accessibilityState={{ selected, disabled: !station.isSupported }}>
+                            return <MotionPressable key={item.lineId} style={styles.lineChoice} disabled={!station.isSupported} onPress={station.isSupported ? () => onSelectLine?.(item.lineId) : undefined} accessibilityRole="button" accessibilityLabel={`${item.lineName} 혼잡도 보기`} accessibilityState={{ selected, disabled: !station.isSupported }}>
                                 <View style={[styles.choiceCircle, { borderColor: item.color, backgroundColor: selected ? item.color : '#fff' }]}>
                                     <Text style={[styles.choiceText, { color: selected ? '#fff' : item.color }]}>{item.lineName.replace('호선', '')}</Text>
                                 </View>
-                            </Pressable>;
+                            </MotionPressable>;
                         })}
                     </View>
                 </View>
@@ -50,11 +52,11 @@ function SelectedStationCard({ state, station, line, onClose, onSelectLine, onRe
                     <Text style={styles.selectedLabel} accessibilityLiveRegion="polite">{selectedCongestionLabel(state)}</Text>
                     {estimated && <View style={styles.kindChip}><Text style={styles.kindText}>추정</Text></View>}
                 </View>
-                {state.kind === 'error' && <Pressable style={styles.retry} onPress={onRetry} accessibilityRole="button" accessibilityLabel="선택한 역 혼잡도 다시 시도"><Text style={styles.retryText}>다시 시도</Text></Pressable>}
+                {state.kind === 'error' && <MotionPressable style={styles.retry} onPress={onRetry} accessibilityRole="button" accessibilityLabel="선택한 역 혼잡도 다시 시도"><Text style={styles.retryText}>다시 시도</Text></MotionPressable>}
             </View>
             {ready && <CongestionBlocks size={15} level={blockLevel(ready.congestion)} />}
         </View>
-    </View>;
+    </EnterView>;
 }
 
 export default function HomeCongestionCard(props: Props) {
@@ -63,31 +65,31 @@ export default function HomeCongestionCard(props: Props) {
     if (state.kind === 'empty' || state.kind === 'error' || state.kind === 'unsupported') return null;
     if (state.kind === 'hidden') return null;
     if (state.kind === 'loading') return (
-        <View style={styles.card} accessible accessibilityLabel="지금 역 혼잡도를 불러오고 있어요">
+        <EnterView style={styles.card} accessible accessibilityLabel="지금 역 혼잡도를 불러오고 있어요">
             <View style={styles.icon} />
             <View style={styles.body}>
                 <View style={[styles.skeleton, styles.shortBar]} />
                 <View style={[styles.skeleton, styles.longBar]} />
             </View>
-        </View>
+        </EnterView>
     );
     if (state.kind === 'off') return (
-        <View style={styles.card}>
+        <EnterView style={styles.card}>
             <View style={styles.icon}><Ionicons name="locate-outline" size={22} color="#5C3F78" /></View>
             <View style={styles.body}>
                 <Text style={styles.offTitle} numberOfLines={1}>지금 역 혼잡도 보기</Text>
                 <Text style={styles.offSubtitle} numberOfLines={1}>위치를 켜면 알려 드려요</Text>
             </View>
-            <Pressable style={styles.locate} onPress={onLocate} accessibilityRole="button" accessibilityLabel="위치 켜기">
+            <MotionPressable style={styles.locate} onPress={onLocate} accessibilityRole="button" accessibilityLabel="위치 켜기">
                 <Text style={styles.locateText}>위치 켜기</Text>
-            </Pressable>
-        </View>
+            </MotionPressable>
+        </EnterView>
     );
     const { station, line, direction, congestion } = state.data;
     const name = formatStationName(station.name);
     const kind = congestion.kind === 'ESTIMATED' ? '추정' : congestion.kind === 'MOCK' ? '임시' : '';
     return (
-        <View style={styles.card} accessible accessibilityLabel={`지금 ${name} ${line.lineName} ${DIRECTIONS[direction]} 혼잡도 ${congestion.levelLabel}${kind ? `, ${kind} 데이터` : ''}`}>
+        <EnterView style={styles.card} accessible accessibilityLabel={`지금 ${name} ${line.lineName} ${DIRECTIONS[direction]} 혼잡도 ${congestion.levelLabel}${kind ? `, ${kind} 데이터` : ''}`}>
             <View style={styles.icon}><TrainBlock size={44} color={line.color} /></View>
             <View style={styles.body}>
                 <View style={styles.captionRow}>
@@ -101,7 +103,7 @@ export default function HomeCongestionCard(props: Props) {
                 </View>
             </View>
             <CongestionBlocks size={15} level={blockLevel(congestion)} />
-        </View>
+        </EnterView>
     );
 }
 
@@ -110,10 +112,10 @@ const styles = StyleSheet.create({
     selectedHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -8 },
     selectedContent: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    stationRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 4 },
-    stationName: { fontSize: 17, fontWeight: '800', color: '#25212D' },
-    lineChoices: { flexDirection: 'row', flexWrap: 'wrap' },
-    lineChoice: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+    stationRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+    stationName: { fontSize: 17, fontWeight: '800', color: '#25212D', flexShrink: 1, minWidth: 0 },
+    lineChoices: { flexDirection: 'row', flexShrink: 0 },
+    lineChoice: { minWidth: 30, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
     choiceCircle: { minWidth: 23, height: 23, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
     choiceText: { fontSize: 10, fontWeight: '800' },
     selectedLabel: { fontSize: 14, fontWeight: '700', color: '#25212D', flexShrink: 1 },

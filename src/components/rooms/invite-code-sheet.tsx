@@ -2,10 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
     ActivityIndicator,
     Modal,
-    Pressable,
     StyleSheet,
     View,
 } from 'react-native';
+import { EnterView } from '@/components/motion/enter-view';
+import { MotionPressable } from '@/components/motion/motion-pressable';
 import { Text } from '@/components/app-text';
 import * as Clipboard from 'expo-clipboard';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -107,8 +108,8 @@ export default function InviteCodeSheet({ visible, roomId, roomName, bottomInset
     return (
         <Modal transparent animationType="fade" visible={visible} onRequestClose={onClose}>
             <View style={styles.backdrop}>
-                <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="닫기" />
-                <View style={[styles.sheet, { paddingBottom: bottomInset + 20 }]}>
+                <MotionPressable feedback={false} style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="닫기" />
+                <EnterView distance={16} style={[styles.sheet, { paddingBottom: bottomInset + 20 }]}>
                     <View style={styles.grabber} />
 
                     <View style={styles.titleRow}>
@@ -119,9 +120,9 @@ export default function InviteCodeSheet({ visible, roomId, roomName, bottomInset
                             <Text style={styles.title}>초대 코드</Text>
                             <Text style={styles.subtitle} numberOfLines={1}>{roomName}</Text>
                         </View>
-                        <Pressable style={styles.closeButton} onPress={onClose} accessibilityRole="button" accessibilityLabel="닫기" hitSlop={8}>
+                        <MotionPressable style={styles.closeButton} onPress={onClose} accessibilityRole="button" accessibilityLabel="닫기" hitSlop={8}>
                             <Ionicons name="close" size={20} color={SECONDARY} />
-                        </Pressable>
+                        </MotionPressable>
                     </View>
 
                     {state.status === 'loading' && (
@@ -133,7 +134,7 @@ export default function InviteCodeSheet({ visible, roomId, roomName, bottomInset
 
                     {state.status === 'success' && (
                         <>
-                            <Pressable
+                            <MotionPressable
                                 style={({ pressed }) => [styles.codeBox, styles.codeBoxReady, pressed && styles.pressed]}
                                 onPress={copy}
                                 accessibilityRole="button"
@@ -147,9 +148,9 @@ export default function InviteCodeSheet({ visible, roomId, roomName, bottomInset
                                     ))}
                                 </View>
                                 <Text style={styles.codeHint}>영문 대문자·숫자 6자리 · 눌러서 복사</Text>
-                            </Pressable>
+                            </MotionPressable>
 
-                            <Pressable
+                            <MotionPressable
                                 style={({ pressed }) => [styles.primaryButton, copied && styles.primaryCopied, pressed && styles.pressed]}
                                 onPress={copy}
                                 accessibilityRole="button"
@@ -157,7 +158,7 @@ export default function InviteCodeSheet({ visible, roomId, roomName, bottomInset
                             >
                                 <Ionicons name={copied ? 'checkmark-circle' : 'copy-outline'} size={18} color={WHITE} />
                                 <Text style={styles.primaryText}>{copied ? '복사했어요' : '코드 복사'}</Text>
-                            </Pressable>
+                            </MotionPressable>
 
                             <View style={styles.note}>
                                 <Ionicons name="information-circle-outline" size={16} color={SECONDARY} />
@@ -186,18 +187,18 @@ export default function InviteCodeSheet({ visible, roomId, roomName, bottomInset
                                 </Text>
                             </View>
                             {retryable ? (
-                                <Pressable style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]} onPress={load} accessibilityRole="button">
+                                <MotionPressable style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]} onPress={load} accessibilityRole="button">
                                     <Ionicons name="refresh" size={18} color={WHITE} />
                                     <Text style={styles.primaryText}>다시 시도</Text>
-                                </Pressable>
+                                </MotionPressable>
                             ) : (
-                                <Pressable style={styles.secondaryButton} onPress={onClose} accessibilityRole="button">
+                                <MotionPressable style={styles.secondaryButton} onPress={onClose} accessibilityRole="button">
                                     <Text style={styles.secondaryText}>닫기</Text>
-                                </Pressable>
+                                </MotionPressable>
                             )}
                         </>
                     )}
-                </View>
+                </EnterView>
             </View>
         </Modal>
     );

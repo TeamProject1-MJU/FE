@@ -1,7 +1,10 @@
 import WebModalFrame from '@/components/web-modal-frame';
 import { formatStationName } from '@/utils/station-name';
 import { useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Modal, StyleSheet, View } from 'react-native';
+import { EnterView } from '@/components/motion/enter-view';
+import { MotionPressable } from '@/components/motion/motion-pressable';
+import { MotionView } from '@/components/motion/motion-view';
 import { Text } from '@/components/app-text';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
@@ -190,10 +193,10 @@ export default function ProposalPanel({
                     <Ionicons name="cloud-offline-outline" size={28} color={RED} />
                     <Text style={styles.stateTitle}>약속역 후보를 불러오지 못했어요</Text>
                     <Text style={styles.stateText}>{state.message}</Text>
-                    <Pressable style={styles.retryButton} onPress={onReload} accessibilityRole="button">
+                    <MotionPressable style={styles.retryButton} onPress={onReload} accessibilityRole="button">
                         <Ionicons name="refresh" size={16} color={WHITE} />
                         <Text style={styles.retryText}>다시 시도</Text>
-                    </Pressable>
+                    </MotionPressable>
                 </View>
             </View>
         );
@@ -207,29 +210,31 @@ export default function ProposalPanel({
             </View>
 
             {items.length === 0 ? (
-                <View style={styles.emptyBox}>
+                <EnterView style={styles.emptyBox}>
                     <View style={styles.emptyIcon}><Ionicons name="flag-outline" size={24} color={SECONDARY} /></View>
                     <Text style={styles.stateTitle}>아직 약속역 후보가 없어요</Text>
                     <Text style={styles.stateText}>중간역을 추천받거나 역을 검색해서 직접 제안해 보세요.</Text>
-                </View>
+                </EnterView>
             ) : (
                 /* 그림 35 ❼ 후보 투표 */
                 <View style={styles.voteBox}>
                     <View style={styles.rowBetween}>
                         <Text style={styles.voteTitle}>후보 투표</Text>
-                        <Text style={styles.voteCount}>{totalVotes}/{memberCount}명 참여</Text>
+                        <EnterView key={totalVotes} distance={0} duration={160}>
+                            <Text style={styles.voteCount}>{totalVotes}/{memberCount}명 참여</Text>
+                        </EnterView>
                     </View>
 
-                    {items.map(item => {
+                    {items.map((item, index) => {
                         const canDelete = isOwner || item.proposedBy.userId === myUserId;
                         const lead = topVotes > 0 && item.voteCount === topVotes;
                         // 막대 = 득표 / 방 인원 (그림 35: 4명 중 3표 → 75%)
                         const ratio = memberCount > 0 ? Math.min(1, item.voteCount / memberCount) : 0;
                         const votable = !myVote;
                         return (
-                            <View key={item.id} style={[styles.item, item.votedByMe && styles.itemSelected]}>
+                            <EnterView key={item.id} index={index} style={[styles.item, item.votedByMe && styles.itemSelected]}>
                                 <View style={styles.itemRow}>
-                                    <Pressable
+                                    <MotionPressable
                                         style={({ pressed }) => [styles.itemMain, pressed && votable && styles.pressed]}
                                         onPress={() => votable && setDialog({ kind: 'vote', proposal: item })}
                                         disabled={!votable || working}
@@ -254,32 +259,34 @@ export default function ProposalPanel({
                                                         : item.proposedBy.userId === myUserId ? '내가 제안'
                                                             : item.proposedBy.nickname === UNKNOWN_PROPOSER_NAME ? `${UNKNOWN_PROPOSER_NAME} 제안` : `${item.proposedBy.nickname}님 제안`}
                                                 </Text>
-                                                {item.isSelected && <Text style={styles.selectedTag}>확정</Text>}
+                                                {item.isSelected && <EnterView distance={0} duration={160}><Text style={styles.selectedTag}>확정</Text></EnterView>}
                                             </View>
                                             <View style={styles.barRow}>
                                                 <View style={styles.bar}>
-                                                    <View style={[styles.barFill, lead && styles.barLead, { width: `${Math.round(ratio * 100)}%` }]} />
+                                                    <MotionView style={[styles.barFill, lead && styles.barLead, { width: `${Math.round(ratio * 100)}%` }]} />
                                                 </View>
                                             </View>
                                         </View>
-                                    </Pressable>
-                                    <Text style={styles.votes}>{item.voteCount}표</Text>
-                                    {canDelete && <Pressable style={styles.deleteButton} onPress={() => setDialog({ kind: 'delete', proposal: item })} disabled={working} accessibilityRole="button" accessibilityLabel={`${formatStationName(item.station.name)} 후보 삭제`}>
+                                    </MotionPressable>
+                                    <EnterView key={item.voteCount} distance={0} duration={160}>
+                                        <Text style={styles.votes}>{item.voteCount}표</Text>
+                                    </EnterView>
+                                    {canDelete && <MotionPressable style={styles.deleteButton} onPress={() => setDialog({ kind: 'delete', proposal: item })} disabled={working} accessibilityRole="button" accessibilityLabel={`${formatStationName(item.station.name)} 후보 삭제`}>
                                         <Text style={styles.deleteText}>삭제</Text>
-                                    </Pressable>}
+                                    </MotionPressable>}
                                 </View>
 
                                 {isOwner && !item.isSelected && <View style={styles.itemFooter}>
-                                    <Pressable
+                                    <MotionPressable
                                         style={[styles.confirmButton, confirmBusy && styles.disabled]}
                                         onPress={() => onConfirm(item.station)}
                                         disabled={confirmBusy}
                                         accessibilityRole="button"
                                     >
                                         <Text style={styles.confirmText}>약속역으로 확정</Text>
-                                    </Pressable>
+                                    </MotionPressable>
                                 </View>}
-                            </View>
+                            </EnterView>
                         );
                     })}
 
@@ -304,19 +311,19 @@ export default function ProposalPanel({
             </View>
 
             {notice && (
-                <View style={[styles.notice, notice.tone === 'error' && styles.noticeError]}>
+                <EnterView distance={6} style={[styles.notice, notice.tone === 'error' && styles.noticeError]}>
                     <Ionicons
                         name={notice.tone === 'error' ? 'warning-outline' : 'information-circle-outline'}
                         size={16}
                         color={notice.tone === 'error' ? RED : MINT_DEEP}
                     />
                     <Text style={[styles.noticeText, notice.tone === 'error' && styles.noticeTextError]}>{notice.text}</Text>
-                </View>
+                </EnterView>
             )}
 
             {/* 후보 제안 */}
             <View style={styles.proposeRow}>
-                <Pressable
+                <MotionPressable
                     style={({ pressed }) => [styles.proposeButton, (full || !!proposing) && styles.disabled, pressed && styles.pressed]}
                     onPress={pickStation}
                     disabled={full || !!proposing}
@@ -325,11 +332,11 @@ export default function ProposalPanel({
                 >
                     {proposing ? <ActivityIndicator size="small" color={MINT_DEEP} /> : <Ionicons name="search" size={16} color={MINT_DEEP} />}
                     <Text style={styles.proposeText}>{proposing ? `${formatStationName(proposing.name)} 제안 중` : '역 검색해서 제안'}</Text>
-                </Pressable>
-                <Pressable style={({ pressed }) => [styles.recommendButton, pressed && styles.pressed]} onPress={onOpenRecommendations} accessibilityRole="button">
+                </MotionPressable>
+                <MotionPressable style={({ pressed }) => [styles.recommendButton, pressed && styles.pressed]} onPress={onOpenRecommendations} accessibilityRole="button">
                     <Ionicons name="sparkles" size={15} color={WHITE} />
                     <Text style={styles.recommendText}>추천받고 제안</Text>
-                </Pressable>
+                </MotionPressable>
             </View>
             {full && (
                 <View style={styles.warnBox}>
@@ -342,9 +349,9 @@ export default function ProposalPanel({
             <Modal transparent animationType="fade" visible={!!dialog} onRequestClose={() => !working && setDialog(null)}>
                 <WebModalFrame>
                     <View style={styles.backdrop}>
-                        <Pressable style={StyleSheet.absoluteFill} onPress={() => !working && setDialog(null)} accessibilityLabel="닫기" />
+                        <MotionPressable feedback={false} style={StyleSheet.absoluteFill} onPress={() => !working && setDialog(null)} accessibilityLabel="닫기" />
                         {dialog && (
-                            <View style={styles.sheet}>
+                            <EnterView key={`${dialog.kind}-${dialog.proposal.id}`} distance={16} style={styles.sheet}>
                                 <View style={styles.grabber} />
                                 <View style={[styles.sheetIcon, dialog.kind === 'delete' && styles.sheetIconDanger]}>
                                     <Ionicons name={dialog.kind === 'vote' ? 'checkbox-outline' : 'trash-outline'} size={22} color={dialog.kind === 'vote' ? MINT_DEEP : RED} />
@@ -354,10 +361,10 @@ export default function ProposalPanel({
                                 </Text>
                                 <Text style={styles.sheetBody}>{dialogBody(dialog)}</Text>
                                 <View style={styles.sheetActions}>
-                                    <Pressable style={styles.sheetCancel} onPress={() => setDialog(null)} disabled={working} accessibilityRole="button">
+                                    <MotionPressable style={styles.sheetCancel} onPress={() => setDialog(null)} disabled={working} accessibilityRole="button">
                                         <Text style={styles.sheetCancelText}>취소</Text>
-                                    </Pressable>
-                                    <Pressable
+                                    </MotionPressable>
+                                    <MotionPressable
                                         style={[styles.sheetPrimary, dialog.kind === 'delete' && styles.sheetDanger]}
                                         onPress={runDialog}
                                         disabled={working}
@@ -366,9 +373,9 @@ export default function ProposalPanel({
                                         {working ? <ActivityIndicator color={WHITE} /> : (
                                             <Text style={styles.sheetPrimaryText}>{dialog.kind === 'vote' ? '투표하기' : '삭제'}</Text>
                                         )}
-                                    </Pressable>
+                                    </MotionPressable>
                                 </View>
-                            </View>
+                            </EnterView>
                         )}
                     </View>
                 </WebModalFrame>

@@ -3,16 +3,21 @@
  * 현재 페이지에 JS SDK를 직접 추가하고 kakao.maps.load 콜백에서 지도를 만들어요.
  */
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { MotionPressable } from '@/components/motion/motion-pressable';
 import { Text } from '@/components/app-text';
 import type { KakaoMapProps } from '@/components/KakaoMap';
 import { createWebMap, loadMapSdk } from '@/components/map/map-web';
+import { usePrefersReducedMotion } from '@/hooks/use-reduced-motion';
 
 export type { KakaoMapProps, MapMarker } from '@/components/KakaoMap';
 
 export default function KakaoMap(props: KakaoMapProps) {
     const { center, myLocation, markers, centerRevision = 0, bottomInset = 0, lines, fitBounds, fitRevision = 0, label = '주변 역 지도', selectedStationId, selectedStationName, selectedStationColor } = props;
     const stationSelection = !!props.onStationPress;
+    const reduceMotion = usePrefersReducedMotion();
+    const reduceRef = useRef(reduceMotion);
+    useEffect(() => { reduceRef.current = reduceMotion; }, [reduceMotion]);
     const key = process.env.EXPO_PUBLIC_KAKAO_MAP_JS_KEY?.trim() ?? '';
     const container = useRef<HTMLDivElement>(null);
     const controller = useRef<ReturnType<typeof createWebMap> | null>(null);
@@ -39,7 +44,7 @@ export default function KakaoMap(props: KakaoMapProps) {
         failCurrent.current = fail;
         void loadMapSdk(key).then(sdk => {
             if (!active || reported || !node) return;
-            const created = createWebMap(node, sdk, { ...latest.current, stationSelection: !!latest.current.onStationPress }, {
+            const created = createWebMap(node, sdk, { ...latest.current, stationSelection: !!latest.current.onStationPress, reduceMotion: reduceRef.current }, {
                 onRegionChange: (bounds, level) => latest.current.onRegionChange(bounds, level),
                 onReady: () => clearTimeout(timer),
                 onError: fail,
@@ -66,17 +71,17 @@ export default function KakaoMap(props: KakaoMapProps) {
     }, [key, attempt]);
 
     useEffect(() => {
-        try { controller.current?.update({ center, myLocation, markers, centerRevision, lines, fitBounds, fitRevision, stationSelection, selectedStationId, selectedStationName, selectedStationColor }); }
+        try { controller.current?.update({ center, myLocation, markers, centerRevision, lines, fitBounds, fitRevision, stationSelection, selectedStationId, selectedStationName, selectedStationColor, reduceMotion }); }
         catch { failCurrent.current(); }
-    }, [center, myLocation, markers, centerRevision, lines, fitBounds, fitRevision, stationSelection, selectedStationId, selectedStationName, selectedStationColor]);
+    }, [center, myLocation, markers, centerRevision, lines, fitBounds, fitRevision, stationSelection, selectedStationId, selectedStationName, selectedStationColor, reduceMotion]);
 
     return <View style={[styles.container, { marginBottom: bottomInset }]}>
         <div ref={container} aria-label={label} style={{ position: 'absolute', inset: 0 }} />
         {failed && <View style={styles.error}>
             <Text style={styles.text}>지도를 불러오지 못했어요. 연결과 지도 설정을 확인해 주세요.</Text>
-            <Pressable accessibilityRole="button" onPress={() => { setFailed(false); setAttempt(value => value + 1); }} style={styles.retry}>
+            <MotionPressable accessibilityRole="button" onPress={() => { setFailed(false); setAttempt(value => value + 1); }} style={styles.retry}>
                 <Text style={styles.text}>다시 시도</Text>
-            </Pressable>
+            </MotionPressable>
         </View>}
     </View>;
 }

@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import {
     Modal,
-    Pressable,
     ScrollView,
     StyleSheet,
     View,
 } from 'react-native';
+import { EnterView } from '@/components/motion/enter-view';
+import { MotionPressable } from '@/components/motion/motion-pressable';
 import { Text } from '@/components/app-text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import WebModalFrame from '@/components/web-modal-frame';
@@ -95,21 +96,21 @@ export function CalendarModal({ visible, value, title = '약속 날짜', minDate
         <Modal transparent animationType="fade" visible={visible} onRequestClose={onClose}>
             <WebModalFrame>
                 <View style={styles.overlay}>
-                    <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
-                    <View style={[styles.dialog, { paddingBottom: insets.bottom + 20 }]}>
+                    <MotionPressable feedback={false} style={StyleSheet.absoluteFill} onPress={onClose} />
+                    <EnterView distance={16} style={[styles.dialog, { paddingBottom: insets.bottom + 20 }]}>
                         <View style={styles.grabber} />
                         <ScrollView style={styles.dialogScroll} showsVerticalScrollIndicator={false}>
                             <Text style={styles.modalTitle}>{title}</Text>
                             <View style={styles.monthBar}>
-                                <Pressable style={styles.monthButton} onPress={() => changeMonth(-1)}>
+                                <MotionPressable style={styles.monthButton} onPress={() => changeMonth(-1)}>
                                     <Text style={styles.monthArrow}>‹</Text>
-                                </Pressable>
+                                </MotionPressable>
                                 <Text style={styles.monthTitle}>
                                     {month.getFullYear()}년 {month.getMonth() + 1}월
                                 </Text>
-                                <Pressable style={styles.monthButton} onPress={() => changeMonth(1)}>
+                                <MotionPressable style={styles.monthButton} onPress={() => changeMonth(1)}>
                                     <Text style={styles.monthArrow}>›</Text>
-                                </Pressable>
+                                </MotionPressable>
                             </View>
                             <View style={styles.calendarGrid}>
                                 {WEEKDAYS.map((day, i) => (
@@ -124,7 +125,7 @@ export function CalendarModal({ visible, value, title = '약속 날짜', minDate
                                     const active = date === selected;
                                     return (
                                         <View style={styles.dayCell} key={date}>
-                                            <Pressable
+                                            <MotionPressable
                                                 disabled={disabled}
                                                 style={[styles.dayButton, date === today && styles.todayDay, active && styles.selectedDay]}
                                                 onPress={() => setSelected(date)}
@@ -136,16 +137,16 @@ export function CalendarModal({ visible, value, title = '약속 날짜', minDate
                                                 ]}>
                                                     {day}
                                                 </Text>
-                                            </Pressable>
+                                            </MotionPressable>
                                         </View>
                                     );
                                 })}
                             </View>
                             <View style={styles.modalActions}>
-                                <Pressable style={styles.cancelButton} onPress={onClose}>
+                                <MotionPressable style={styles.cancelButton} onPress={onClose}>
                                     <Text style={styles.cancelText}>취소</Text>
-                                </Pressable>
-                                <Pressable
+                                </MotionPressable>
+                                <MotionPressable
                                     style={styles.confirmButton}
                                     onPress={() => {
                                         onConfirm(selected < minDate ? minDate : maxDate && selected > maxDate ? maxDate : selected);
@@ -153,10 +154,10 @@ export function CalendarModal({ visible, value, title = '약속 날짜', minDate
                                     }}
                                 >
                                     <Text style={styles.confirmText}>날짜 선택</Text>
-                                </Pressable>
+                                </MotionPressable>
                             </View>
                         </ScrollView>
-                    </View>
+                    </EnterView>
                 </View>
             </WebModalFrame>
         </Modal>
@@ -195,8 +196,8 @@ export function TimeWheelModal({ visible, value = '19:00', title = '약속 시�
         <Modal transparent animationType="fade" visible={visible} onRequestClose={onClose}>
             <WebModalFrame>
                 <View style={styles.overlay}>
-                    <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
-                    <View style={[styles.dialog, { paddingBottom: insets.bottom + 20 }]}>
+                    <MotionPressable feedback={false} style={StyleSheet.absoluteFill} onPress={onClose} />
+                    <EnterView distance={16} style={[styles.dialog, { paddingBottom: insets.bottom + 20 }]}>
                         <View style={styles.grabber} />
                         <Text style={styles.modalTitle}>{title}</Text>
                         <Text style={styles.modalHint}>위아래로 스크롤해 시간을 선택하세요.</Text>
@@ -205,10 +206,10 @@ export function TimeWheelModal({ visible, value = '19:00', title = '약속 시�
                             선택: {formatAppointmentTimeLabel(time)}
                         </Text>
                         <View style={styles.modalActions}>
-                            <Pressable style={styles.cancelButton} onPress={onClose}>
+                            <MotionPressable style={styles.cancelButton} onPress={onClose}>
                                 <Text style={styles.cancelText}>취소</Text>
-                            </Pressable>
-                            <Pressable
+                            </MotionPressable>
+                            <MotionPressable
                                 style={styles.confirmButton}
                                 onPress={() => {
                                     onConfirm(time);
@@ -216,9 +217,9 @@ export function TimeWheelModal({ visible, value = '19:00', title = '약속 시�
                                 }}
                             >
                                 <Text style={styles.confirmText}>시간 선택</Text>
-                            </Pressable>
+                            </MotionPressable>
                         </View>
-                    </View>
+                    </EnterView>
                 </View>
             </WebModalFrame>
         </Modal>

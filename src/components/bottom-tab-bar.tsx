@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { MotionPressable } from '@/components/motion/motion-pressable';
 import { Text } from '@/components/app-text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { UiColors } from '@/constants/linkro-colors';
@@ -59,7 +60,7 @@ export default function BottomTabBar({ active }: { active: TabKey }) {
             {TABS.map(tab => {
                 const selected = tab.key === active;
                 return (
-                    <Pressable
+                    <MotionPressable
                         key={tab.key}
                         style={styles.item}
                         onPress={selected ? undefined : tab.go}
@@ -74,7 +75,7 @@ export default function BottomTabBar({ active }: { active: TabKey }) {
                             accessible={false}
                         />
                         <Text style={[styles.label, selected && styles.labelActive]}>{tab.label}</Text>
-                    </Pressable>
+                    </MotionPressable>
                 );
             })}
         </View>

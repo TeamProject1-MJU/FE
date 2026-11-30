@@ -35,8 +35,52 @@ ${eyes ? '<polygon points="10,16.5 12.2,17.6 12.2,20.8 10,19.7" fill="#1F1828"/>
 }
 export const MAP_MODEL_STYLE = 'display:flex;flex-direction:column;align-items:center;pointer-events:none;white-space:nowrap';
 export const MAP_MODEL_LABEL_STYLE = 'font:600 12px sans-serif;color:#25212D;background:white;border:1px solid #EEEAF2;border-radius:10px;padding:3px 8px;margin-bottom:3px';
-export function mapModelElement(doc: Document, train: boolean, label: string, color: string) {
-    const el = doc.createElement('div'); el.className = 'map-model'; el.style.cssText = MAP_MODEL_STYLE;
+
+/** 보이는 역 점(14px)보다 넓은 누름 영역. 지도가 미세한 움직임을 드래그로 먹어요. */
+export const STATION_HIT_PX = 48;
+/** 이보다 크게 움직이면 탭이 아니라 지도 이동이에요. */
+export const STATION_TAP_SLOP_PX = 16;
+/** touchend 와 이어지는 click 이 같은 탭을 두 번 보내지 않게 해요. */
+export const STATION_PRESS_DEDUPE_MS = 400;
+/** 역을 누른 직후 같은 제스처의 지도 click 이 선택을 지우지 못하게 하는 시간이에요. */
+export const STATION_GESTURE_GUARD_MS = 350;
+/** 공용 등장 모션(ENTER_MS)과 같은 200ms 예요. */
+export const MAP_TRAIN_ENTER_MS = 200;
+
+/**
+ * 투명 키워드(transparent)는 iOS WebView 가 탭 하이라이트를 검게 그려요.
+ * 흰색 0 알파와 하이라이트 제거로 그 한 프레임을 없애요.
+ */
+export const STATION_HIT_STYLE = [
+    `width:${STATION_HIT_PX}px`,
+    `height:${STATION_HIT_PX}px`,
+    'display:flex',
+    'align-items:center',
+    'justify-content:center',
+    'pointer-events:auto',
+    'cursor:pointer',
+    'background-color:rgba(255,255,255,0)',
+    'border:0',
+    'padding:0',
+    'margin:0',
+    '-webkit-tap-highlight-color:rgba(0,0,0,0)',
+    'touch-action:manipulation',
+    'outline:none',
+    '-webkit-user-select:none',
+    'user-select:none',
+].join(';');
+
+/** 역 누름 영역과 선택한 열차 아이콘의 짧은 페이드·스케일. 동작 줄이기가 켜지면 바로 보여요. */
+export const MAP_MOTION_CSS = [
+    `.station-hit{${STATION_HIT_STYLE}}`,
+    '.station-hit:focus,.station-hit:active{background-color:rgba(255,255,255,0);outline:none;-webkit-tap-highlight-color:rgba(0,0,0,0)}',
+    '@keyframes map-train-in{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:scale(1)}}',
+    `.map-model-enter{transform-origin:50% 100%;animation:map-train-in ${MAP_TRAIN_ENTER_MS}ms ease-out both}`,
+    '@media (prefers-reduced-motion:reduce){.map-model-enter{animation:none}}',
+].join('');
+
+export function mapModelElement(doc: Document, train: boolean, label: string, color: string, enter = false) {
+    const el = doc.createElement('div'); el.className = enter ? 'map-model map-model-enter' : 'map-model'; el.style.cssText = MAP_MODEL_STYLE;
     const name = doc.createElement('div'); name.style.cssText = MAP_MODEL_LABEL_STYLE; name.textContent = label;
     const image = doc.createElement('img'); image.width = train ? 48 : 40; image.height = train ? 40 : 44;
     image.alt = ''; image.draggable = false; image.style.cssText = 'display:block;pointer-events:none';

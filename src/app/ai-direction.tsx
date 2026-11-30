@@ -2,6 +2,8 @@ import { formatStationName } from '@/utils/station-name';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { router, useFocusEffect, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { AccessibilityInfo, ActivityIndicator, Alert, Animated, Easing, Image, Linking, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { EnterView } from '@/components/motion/enter-view';
+import { MotionPressable } from '@/components/motion/motion-pressable';
 import { Text } from '@/components/app-text';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
@@ -346,9 +348,9 @@ function ServerDirectionScreen() {
 
             {/* 헤더 (mock 화면과 같은 모양) */}
             <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
-                <Pressable style={styles.headerButton} onPress={goBack} accessibilityRole="button" accessibilityLabel="닫기">
+                <MotionPressable style={styles.headerButton} onPress={goBack} accessibilityRole="button" accessibilityLabel="닫기">
                     <Ionicons name="close" size={24} color={PURPLE} />
-                </Pressable>
+                </MotionPressable>
                 <Text style={styles.headerTitle}>표지판 확인</Text>
                 <View style={styles.headerButton} />
             </View>
@@ -380,7 +382,7 @@ function ServerDirectionScreen() {
                                 <Ionicons name="image-outline" size={16} color={PURPLE} />
                             </View>
                             <Text style={styles.photoMetaText}>선택한 사진</Text>
-                            <Pressable
+                            <MotionPressable
                                 style={({ pressed }) => [styles.photoChange, pressed && styles.pressed, locked && styles.disabled]}
                                 onPress={() => { void pick(lastPickCamera.current); }}
                                 disabled={locked}
@@ -389,7 +391,7 @@ function ServerDirectionScreen() {
                                 accessibilityState={locked ? { disabled: true } : undefined}
                             >
                                 <Text style={styles.photoChangeText}>바꾸기</Text>
-                            </Pressable>
+                            </MotionPressable>
                         </View>
                     </View>
                 ) : (
@@ -727,9 +729,9 @@ function MockDirectionScreen() {
 
             {/* 헤더 */}
             <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
-                <Pressable style={styles.headerButton} onPress={goBack} accessibilityLabel="닫기">
+                <MotionPressable style={styles.headerButton} onPress={goBack} accessibilityLabel="닫기">
                     <Ionicons name="close" size={24} color={PURPLE} />
-                </Pressable>
+                </MotionPressable>
                 <Text style={styles.headerTitle}>표지판 확인</Text>
                 <View style={styles.headerButton} />
             </View>
@@ -836,8 +838,8 @@ function MockDirectionScreen() {
             {/* 예시 사진 선택 시트 */}
             {pickerOpen && (
                 <View style={styles.sheetLayer}>
-                    <Pressable style={styles.dim} onPress={() => setPickerOpen(false)} accessibilityLabel="닫기" />
-                    <View style={[styles.sheet, { paddingBottom: insets.bottom + 18 }]}>
+                    <MotionPressable feedback={false} style={styles.dim} onPress={() => setPickerOpen(false)} accessibilityLabel="닫기" />
+                    <EnterView distance={16} style={[styles.sheet, { paddingBottom: insets.bottom + 18 }]}>
                         <View style={styles.sheetHandle} />
                         <View style={styles.row}>
                             <Text style={styles.panelTitle}>예시 사진 선택</Text>
@@ -851,7 +853,7 @@ function MockDirectionScreen() {
                         </Text>
                         <View style={styles.sampleGrid}>
                             {samples.map(sample => (
-                                <Pressable
+                                <MotionPressable
                                     key={sample.id}
                                     style={({ pressed }) => [styles.sampleCard, pressed && styles.pressed]}
                                     onPress={() => pickSample(sample)}
@@ -863,10 +865,10 @@ function MockDirectionScreen() {
                                     </View>
                                     <Text style={styles.sampleTitle}>{sample.title}</Text>
                                     <Text style={styles.sampleCaption}>{sample.caption}</Text>
-                                </Pressable>
+                                </MotionPressable>
                             ))}
                         </View>
-                    </View>
+                    </EnterView>
                 </View>
             )}
         </View>
@@ -985,7 +987,7 @@ function ActionButton({
     const fill = variant === 'fill';
     const color = PURPLE;
     return (
-        <Pressable
+        <MotionPressable
             accessibilityLabel={label}
             style={({ pressed }) => [
                 styles.action,
@@ -1018,7 +1020,7 @@ function ActionButton({
                     <Text style={[styles.actionText, { color: fill ? WHITE : INK }, fluid && styles.actionTextFluid, compact && styles.compactActionText]}>{label}</Text>
                 </>
             )}
-        </Pressable>
+        </MotionPressable>
     );
 }
 
