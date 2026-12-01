@@ -755,6 +755,9 @@ const styles = StyleSheet.create({
     sheetLayer: {
         ...StyleSheet.absoluteFill,
         justifyContent: 'flex-end',
+        // 하단 탭바(zIndex 10)가 시트 아래쪽 취소 버튼을 덮지 않게 위로 올려요.
+        zIndex: 20,
+        elevation: 20,
     },
 
     dim: {
