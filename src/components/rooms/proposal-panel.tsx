@@ -5,6 +5,7 @@ import { ActivityIndicator, Modal, StyleSheet, View } from 'react-native';
 import { EnterView } from '@/components/motion/enter-view';
 import { MotionPressable } from '@/components/motion/motion-pressable';
 import { MotionView } from '@/components/motion/motion-view';
+import { useFreshEnter } from '@/hooks/use-fresh-enter';
 import { Text } from '@/components/app-text';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
@@ -95,6 +96,9 @@ export default function ProposalPanel({
             ),
         [list],
     );
+    // 처음 열린 목록은 등장 효과를 건너뛰고, 나중에 추가된 후보만 애니메이션해요.
+    // 맨 위 카드가 목록 배치와 동시에 애니메이션되면 iOS에서 투명하게 남는 경우가 있어요.
+    const freshIds = useFreshEnter(items.map(item => item.id), state.status === 'ready');
     const max = list?.maxProposals ?? 9;
     const full = items.length >= max;
     const myVote = items.find(item => item.votedByMe) ?? null;
@@ -232,7 +236,7 @@ export default function ProposalPanel({
                         const ratio = memberCount > 0 ? Math.min(1, item.voteCount / memberCount) : 0;
                         const votable = !myVote;
                         return (
-                            <EnterView key={item.id} index={index} style={[styles.item, item.votedByMe && styles.itemSelected]}>
+                            <EnterView key={item.id} index={index} active={freshIds.has(item.id)} style={[styles.item, item.votedByMe && styles.itemSelected]}>
                                 <View style={styles.itemRow}>
                                     <MotionPressable
                                         style={({ pressed }) => [styles.itemMain, pressed && votable && styles.pressed]}
