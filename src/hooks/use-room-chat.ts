@@ -17,6 +17,7 @@ import type {
     PendingChatMessage,
 } from '@/types/chat';
 import { AI_REPLY_WINDOW_MS, createAiReplyTracker } from '@/services/chat-ai-wait';
+import { isLinkroMention } from '@/utils/linkro-mention';
 import { getRealtimeState, subscribeRealtimeState, subscribeRoomEvents } from '@/services/realtime';
 import { RoomError } from '@/types/room';
 import { useMock as isMockMode } from '@/services/api/config';
@@ -709,7 +710,7 @@ export function useRoomChat(roomId: string, mock?: string) {
                     ctx.queued.delete(entry.clientId);
                     ctx.sendBaseline.delete(entry.clientId);
                     update(ctx, previous => ({ ...previous, pending: previous.pending.filter(item => item.clientId !== entry.clientId) }));
-                    if (check.message.content.includes('@링크로')) ctx.waitForAi(check.message);
+                    if (isLinkroMention(check.message.content)) ctx.waitForAi(check.message);
                     return;
                 }
                 if (check.status === 'unknown') {

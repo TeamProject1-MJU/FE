@@ -7,6 +7,7 @@ import { RoomError, type RoomDetail } from '@/types/room';
 import { subscribeRoomMockChanges } from '@/stores/room-mock-events';
 import { createRecommendation } from '@/services/recommendation';
 import { RecommendationError } from '@/types/recommendation';
+import { isLinkroMention } from '@/utils/linkro-mention';
 import type {
     ChatMessage,
     ChatMessagePage,
@@ -483,8 +484,11 @@ export async function sendChatMessage(
             throw new RoomError('VALIDATION_ERROR', contentRule);
         }
         return chatRequest(roomId, () => post<unknown>(`/rooms/${encodeURIComponent(roomId)}/messages`, { content }), raw => {
-            if (!record(raw) || typeof raw.aiPending !== 'boolean') return invalidResponse();
-            return { message: parseChatMessage(raw.message), aiPending: raw.aiPending };
+            if (!record(raw)) return invalidResponse();
+            const { aiPending } = raw;
+            if (aiPending !== undefined && typeof aiPending !== 'boolean') return invalidResponse();
+            const message = parseChatMessage(raw.message);
+            return { message, aiPending: aiPending ?? isLinkroMention(message.content) };
         });
     }
     const content = toChatApiContent(request.content).trim();
@@ -538,7 +542,7 @@ export async function sendChatMessage(
 
     messages.push(message);
 
-    const aiPending = content.toLowerCase().includes('@linkro');
+    const aiPending = isLinkroMention(content);
     const result = { message, aiPending };
 
     if (requestKey) {
