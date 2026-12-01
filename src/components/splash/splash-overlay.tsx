@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/app-text';
 import { discardUnusedSound, playPrimedSound, primeSound } from '@/components/sound/play-sound';
-import TrainBlock from '@/components/train-block';
+import SplashTrain, { SplashHeadlight } from '@/components/splash/splash-train';
 
 /**
  * 앱을 켤 때 한 번만 보이는 스플래시 층이에요. (#210)
@@ -33,13 +33,21 @@ const CONTENT_HEIGHT = TITLE_TOP + TITLE_LINE_HEIGHT;
 const CENTER_LIFT = 172 - CONTENT_HEIGHT / 2;
 
 const CARS = [
-    { x: 0, y: 0, color: '#5C3F78', delay: 0 },
-    { x: 50, y: 29, color: '#8466A6', delay: 280 },
-    { x: 100, y: 58, color: '#B89BC7', delay: 560 },
+    { x: 0, y: 0, color: '#5C3F78', delay: 0, variant: 'car' },
+    { x: 50, y: 29, color: '#8466A6', delay: 280, variant: 'car' },
+    // 진행 방향(오른쪽 아래) 맨 앞 칸이 앱 아이콘과 같은 앞모습(앞 유리·전조등)이에요.
+    { x: 100, y: 58, color: '#B89BC7', delay: 560, variant: 'head' },
 ] as const;
 const CAR_FROM = { x: -240, y: -139 };
 const CAR_DURATION = 550;
 const CAR_EASING = Easing.bezier(0.2, 0.8, 0.2, 1);
+
+// 맨 앞 칸 전조등: 미끄러져 들어오는 마지막 350ms 동안 켜지고, 멈추는 순간 한 번 반짝인 뒤 은은하게 남아요.
+const HEAD_ARRIVE = CARS[2].delay + CAR_DURATION;
+const LIGHT_ON_MS = 350;
+const LIGHT_STEADY = 0.85;
+const FLASH_IN_MS = 60;
+const FLASH_OUT_MS = 260;
 
 const RINGS = [
     { x: 63, y: 46, delay: 780 },
@@ -65,6 +73,14 @@ export default function SplashOverlay() {
     const underline = useRef(new Animated.Value(0)).current;
     const title = useRef(new Animated.Value(0)).current;
     const overlay = useRef(new Animated.Value(1)).current;
+    const light = useRef(new Animated.Value(0)).current;
+    const flash = useRef(new Animated.Value(0)).current;
+    const beam = useRef(
+        Animated.add(
+            light.interpolate({ inputRange: [0, 1], outputRange: [0, LIGHT_STEADY] }),
+            flash.interpolate({ inputRange: [0, 1], outputRange: [0, 1 - LIGHT_STEADY] }),
+        ),
+    ).current;
 
     useEffect(() => {
         if (!visible) return;
@@ -83,6 +99,7 @@ export default function SplashOverlay() {
             rings.forEach(value => value.setValue(1));
             underline.setValue(1);
             title.setValue(1);
+            light.setValue(1);
         };
 
         const play = () => {
@@ -95,6 +112,12 @@ export default function SplashOverlay() {
                     ...rings.map((value, i) => timing(value, RING_DURATION, RINGS[i].delay, Easing.out(Easing.ease))),
                     timing(underline, UNDERLINE_DURATION, UNDERLINE_DELAY, CSS_EASE),
                     timing(title, TITLE_DURATION, TITLE_DELAY, CSS_EASE),
+                    timing(light, LIGHT_ON_MS, HEAD_ARRIVE - LIGHT_ON_MS, Easing.inOut(Easing.ease)),
+                    Animated.sequence([
+                        Animated.delay(HEAD_ARRIVE),
+                        Animated.timing(flash, { toValue: 1, duration: FLASH_IN_MS, useNativeDriver: USE_NATIVE_DRIVER }),
+                        Animated.timing(flash, { toValue: 0, duration: FLASH_OUT_MS, easing: Easing.out(Easing.quad), useNativeDriver: USE_NATIVE_DRIVER }),
+                    ]),
                 ]),
                 Animated.timing(overlay, {
                     toValue: 0,
@@ -136,7 +159,7 @@ export default function SplashOverlay() {
             // 이미 재생을 시작했으면 오버레이가 사라져도 플레이어를 유지해 띠리링이 끝까지 나요.
             if (!started) discardUnusedSound('splash');
         };
-    }, [visible, cars, rings, underline, title, overlay]);
+    }, [visible, cars, rings, underline, title, overlay, light, flash]);
 
     if (!visible) return null;
 
@@ -161,7 +184,8 @@ export default function SplashOverlay() {
                                     },
                                 ]}
                             >
-                                <TrainBlock size={TRAIN_SIZE} color={car.color} />
+                                <SplashTrain size={TRAIN_SIZE} color={car.color} variant={car.variant} />
+                                {car.variant === 'head' && <SplashHeadlight size={TRAIN_SIZE} beam={beam} flash={flash} />}
                             </Animated.View>
                         ))}
                         {RINGS.map((ring, i) => (
