@@ -219,6 +219,14 @@ function ServerDirectionScreen() {
             allowCamera();
             return;
         }
+        // 결과·미리보기 때문에 프레임 카메라가 없으면 시스템 카메라로 가지 않고, 처음과 같이 프레임을 다시 띄워요.
+        if (camera && cameraAvailable === true && cameraPermission?.granted && !cameraRef.current) {
+            lastPickCamera.current = true;
+            requestId.current++;
+            setBusy(null); setPhoto(null); setPreviewUri(null); setData(null); setError(null);
+            clean();
+            return;
+        }
         lastPickCamera.current = camera;
         inFlight.current = true; setBusy('pick');
         const id = ++requestId.current;
