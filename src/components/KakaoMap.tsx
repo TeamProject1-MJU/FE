@@ -40,6 +40,8 @@ export default function KakaoMap({ center, myLocation, markers, centerRevision =
     const web = useRef<WebView>(null);
     const [attempt, setAttempt] = useState(0);
     const [ready, setReady] = useState(false);
+    // 페이지가 다시 불러와지면(iOS가 숨긴 WebView를 다시 띄울 때) ready 가 또 와요. 그때마다 상태를 다시 보내요.
+    const [loads, setLoads] = useState(0);
     const [failed, setFailed] = useState(false);
     const failRef = useRef(onError);
     useEffect(() => { failRef.current = onError; }, [onError]);
@@ -58,7 +60,7 @@ export default function KakaoMap({ center, myLocation, markers, centerRevision =
         const fit = fitBounds ? { bounds: fitBounds, revision: fitRevision } : undefined;
         const selection = stationSelection ? { stationSelection: true, selectedStationId: selectedStationId ?? null, selectedStationName, selectedStationColor, ...(reduceMotion ? { reduceMotion: true } : {}) } : {};
         web.current?.postMessage(JSON.stringify({ type: 'state', center, myLocation, markers, revision: centerRevision, lines, fit, ...selection }));
-    }, [ready, failed, center, myLocation, markers, centerRevision, lines, fitBounds, fitRevision, selectedStationId, selectedStationName, selectedStationColor, stationSelection, reduceMotion]);
+    }, [ready, loads, failed, center, myLocation, markers, centerRevision, lines, fitBounds, fitRevision, selectedStationId, selectedStationName, selectedStationColor, stationSelection, reduceMotion]);
 
     return <View style={[styles.container, { marginBottom: bottomInset }]}>
         {!!key && !failed && <WebView
@@ -79,7 +81,7 @@ export default function KakaoMap({ center, myLocation, markers, centerRevision =
             onContentProcessDidTerminate={fail}
             onMessage={event => {
                 const message = parseMapMessage(event.nativeEvent.data);
-                if (message?.type === 'ready') setReady(true);
+                if (message?.type === 'ready') { setReady(true); setLoads(v => v + 1); }
                 else if (message?.type === 'error') fail();
                 else if (message?.type === 'region') onRegionChange(message.bounds, message.level);
                 else if (message?.type === 'stationPress') onStationPress?.(message.id);

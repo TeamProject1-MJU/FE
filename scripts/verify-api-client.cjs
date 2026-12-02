@@ -4637,6 +4637,18 @@ test('참여 화면은 잘못된 문자·길이를 잘라 유효 코드로 만�
     assert.equal(calls, 0); r.unmount();
 });
 
+test('참여 화면은 6자를 넘긴 코드를 자르지 않고 넘쳤다고 알려요', () => {
+    const r = roomQueryScreen('src/app/rooms/join.tsx');
+    let view = r.render(); findElement(view, element => element.type === 'TextInput').props.onChangeText('A3K9PZ7');
+    view = r.render();
+    assert.equal(findElement(view, element => element.type === 'TextInput').props.value, 'A3K9PZ7');
+    assert.ok(findElement(view, element => element.type === 'Text' && String(element.props?.children).includes('6자를 넘었어요')));
+    findElement(view, element => element.type === 'TextInput').props.onChangeText('A3K9PZ');
+    view = r.render();
+    assert.equal(findElement(view, element => element.type === 'Text' && String(element.props?.children).includes('6자를 넘었어요')), null);
+    r.unmount();
+});
+
 test('참여 화면은 404·409 안내를 유지하고 이미 참여한 방 이동은 사용자 선택 후에만 해요', async () => {
     for (const code of ['ROOM_CODE_INVALID', 'ROOM_FULL', 'ROOM_BUSY', 'ALREADY_JOINED', 'TOKEN_INVALID']) {
         const r = roomQueryScreen('src/app/rooms/join.tsx'); const routes = [];

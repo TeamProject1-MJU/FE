@@ -47,6 +47,8 @@ export default function JoinRoomScreen() {
 
     const goBack = () => (router.canGoBack() ? router.back() : router.replace('/rooms'));
     const formatOk = isValidRoomCode(code);
+    // 서버 모드는 넘친 글자를 잘라 다른 방 코드로 만들지 않아요. 대신 넘쳤다고 알려서 멈춘 것처럼 보이지 않게 해요.
+    const tooLong = code.length > CODE_LENGTH;
     const ready = formatOk && !joining;
 
     const enterRoom = (roomId: string) => {
@@ -119,7 +121,7 @@ export default function JoinRoomScreen() {
                                 styles.codeBox,
                                 !!code[index] && styles.codeBoxFilled,
                                 index === code.length && styles.codeBoxActive,
-                                !!error && styles.codeBoxError,
+                                (!!error || tooLong) && styles.codeBoxError,
                             ]}
                         >
                             <Text style={styles.codeChar}>{code[index] ?? ''}</Text>
@@ -146,10 +148,10 @@ export default function JoinRoomScreen() {
                         accessibilityLabel="초대 코드"
                     />
                 </View>
-                {error ? (
+                {error || tooLong ? (
                     <View style={styles.errorRow} accessibilityLiveRegion="polite">
                         <Ionicons name="alert-circle" size={15} color={RED} />
-                        <Text style={styles.error}>{error.message}</Text>
+                        <Text style={styles.error}>{error ? error.message : `${CODE_LENGTH}자를 넘었어요. 넘친 글자를 지워 주세요`}</Text>
                     </View>
                 ) : (
                     <Text style={styles.help}>

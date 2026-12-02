@@ -159,6 +159,8 @@ export function buildMapHtml(key: string): string {
    if(!(v.stationSelection===undefined || typeof v.stationSelection==='boolean') || !(v.selectedStationId===undefined || v.selectedStationId===null || (Number.isSafeInteger(v.selectedStationId)&&v.selectedStationId>0)) || !(v.selectedStationName===undefined || typeof v.selectedStationName==='string') || !(v.selectedStationColor===undefined || color(v.selectedStationColor)) || !(v.reduceMotion===undefined || typeof v.reduceMotion==='boolean')) return;
    state=v;
    if(!lastCenter || lastCenter.latitude!==v.center.latitude || lastCenter.longitude!==v.center.longitude || lastCenter.revision!==v.revision){map.setCenter(coordinate(v.center));lastCenter={latitude:v.center.latitude,longitude:v.center.longitude,revision:v.revision};}
+   // 범위 맞춤은 번호가 바뀔 때만 해요. 선은 범위를 맞춘 뒤에 그려요. 먼저 그리면 처음 화면 밖 부분이 빠져요. 사용자가 움직인 지도는 같은 번호의 갱신으로 되돌리지 않아요.
+   if(v.fit && lastFit!==v.fit.revision){var b=v.fit.bounds;map.setBounds(new kakao.maps.LatLngBounds(new kakao.maps.LatLng(b.minLat,b.minLng),new kakao.maps.LatLng(b.maxLat,b.maxLng)),40,40,40,40);lastFit=v.fit.revision;}
    polylines.forEach(function(o){o.setMap(null);});
    polylines=(v.lines||[]).map(function(l){return new kakao.maps.Polyline({map:map,path:l.points.map(coordinate),strokeWeight:6,strokeColor:l.color,strokeOpacity:0.9,strokeStyle:l.dashed?'shortdash':'solid'});});
    // 선택만 바뀌면 역 점을 지웠다 다시 만들지 않아요. 누르는 도중 노드가 사라지면 탭이 끊기고, 하이라이트 레이어가 검게 깜빡여요.
@@ -166,8 +168,6 @@ export function buildMapHtml(key: string): string {
    if(nextMarkers!==markerSig){markerSig=nextMarkers;overlays.forEach(function(o){o.setMap(null);});overlays=v.markers.map(routeMarker);}
    var nextLocation=locationSignature(v);
    if(nextLocation!==locationSig){locationSig=nextLocation;if(mine)mine.setMap(null);mine=v.myLocation?(v.stationSelection?model(v.myLocation,false,'나','#5C3F78',false):dot(v.myLocation,'#2879ef',true)):null;}
-   // 범위 맞춤은 번호가 바뀔 때만 해요. 사용자가 움직인 지도는 같은 번호의 갱신으로 되돌리지 않아요.
-   if(v.fit && lastFit!==v.fit.revision){var b=v.fit.bounds;map.setBounds(new kakao.maps.LatLngBounds(new kakao.maps.LatLng(b.minLat,b.minLng),new kakao.maps.LatLng(b.maxLat,b.maxLng)),40,40,40,40);lastFit=v.fit.revision;}
    selectedModel();
   }catch(e){/* 유효하지 않은 JSON과 타입은 무시 */}
  }
@@ -178,7 +178,9 @@ export function buildMapHtml(key: string): string {
   map=new kakao.maps.Map(document.getElementById('map'),{center:new kakao.maps.LatLng(37.5665,126.9780),level:5});
   kakao.maps.event.addListener(map,'idle',region);
   kakao.maps.event.addListener(map,'click',function(){if(Date.now()-stationGestureAt<${STATION_GESTURE_GUARD_MS})return;if(state && state.stationSelection)send({type:'mapPress'});});
-  kakao.maps.event.addListener(map,'tilesloaded',function(){send({type:'ready'});});
+  var readySent=false;
+  kakao.maps.event.addListener(map,'tilesloaded',function(){if(readySent)return;readySent=true;send({type:'ready'});});
+  window.addEventListener('resize',function(){map.relayout();});
   region();
  }catch(e){fail();}});}catch(e){fail();}};
  document.head.appendChild(script);
